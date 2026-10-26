@@ -119,58 +119,59 @@ const CreateContestForm = ({ onClose, questions, onCreate }) => {
 
 
     return (
-        <div className="w-full text-gray-900 relative">
+        <div className="w-full text-text-primary relative">
             {/* Close Button */}
             <button
                 onClick={onClose}
-                // we can make it stick and add flloat right properlty to adjust this cross in right because sticky dont support right-x directly 
-                className="absolute right-0 top-0  text-gray-500 hover:text-red-500 text-2xl font-bold"
+                className="absolute right-0 top-0 text-text-muted hover:text-text-primary p-1.5 rounded-lg hover:bg-bg-hover transition-colors text-xl font-bold cursor-pointer"
+                aria-label="Close"
             >
                 ✕
             </button>
 
-            <h2 className="text-3xl font-bold mb-6 text-center text-blue-500">
-                Create Contest
+            <h2 className="text-2xl font-bold mb-6 text-center text-text-primary">
+                Create New Contest
             </h2>
 
             <form className="space-y-4" onSubmit={formik.handleSubmit}>
                 {/* Contest Name */}
                 <div>
-                    <label className="block text-gray-700 font-medium mb-1">
+                    <label className="block text-xs font-semibold text-text-secondary mb-1">
                         Contest Name
                     </label>
                     <input
                         {...formik.getFieldProps("contestName")}
                         type="text"
-                        placeholder="Enter contest name"
-                        className={`w-full px-3 py-2 border ${formik.touched.contestName && formik.errors.contestName
-                            ? "border-red-500"
-                            : "border-gray-300"
-                            } rounded-md focus:ring-2 focus:ring-blue-500`}
+                        placeholder="e.g. CodeFusion Weekly Sprint #1"
+                        className={`w-full px-3.5 py-2.5 bg-bg-input text-text-primary placeholder:text-text-muted border rounded-xl text-sm focus:outline-none ${
+                            formik.touched.contestName && formik.errors.contestName
+                                ? "border-status-danger"
+                                : "border-border-primary focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20"
+                        }`}
                     />
                     {formik.touched.contestName && formik.errors.contestName && (
-                        <p className="text-red-500 text-sm mt-1">
+                        <p className="text-status-danger text-xs mt-1">
                             {formik.errors.contestName}
                         </p>
                     )}
                 </div>
 
-
                 <div>
-                    <label className="block text-gray-700 font-medium mb-1">
+                    <label className="block text-xs font-semibold text-text-secondary mb-1">
                         Contest Code
                     </label>
                     <input
                         {...formik.getFieldProps("code")}
                         type="text"
-                        placeholder="Enter contest Code"
-                        className={`w-full px-3 py-2 border ${formik.touched.code && formik.errors.code
-                            ? "border-red-500"
-                            : "border-gray-300"
-                            } rounded-md focus:ring-2 focus:ring-blue-500`}
+                        placeholder="e.g. SPRINT-01"
+                        className={`w-full px-3.5 py-2.5 bg-bg-input text-text-primary placeholder:text-text-muted border rounded-xl text-sm focus:outline-none ${
+                            formik.touched.code && formik.errors.code
+                                ? "border-status-danger"
+                                : "border-border-primary focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20"
+                        }`}
                     />
                     {formik.touched.code && formik.errors.code && (
-                        <p className="text-red-500 text-sm mt-1">
+                        <p className="text-status-danger text-xs mt-1">
                             {formik.errors.code}
                         </p>
                     )}
@@ -178,7 +179,7 @@ const CreateContestForm = ({ onClose, questions, onCreate }) => {
 
                 {/* Questions */}
                 <div>
-                    <label className="block text-gray-700 font-medium mb-1">
+                    <label className="block text-xs font-semibold text-text-secondary mb-1">
                         Add Questions
                     </label>
 
@@ -186,12 +187,10 @@ const CreateContestForm = ({ onClose, questions, onCreate }) => {
                         questions={questions}
                         selectedQuestions={selectedQuestions}
                         onAdd={(qIds) => {
-                            // Merge multiple new IDs at once, prevent duplicates
                             const newSelection = [...new Set([...selectedQuestions, ...qIds])];
                             setSelectedQuestions(newSelection);
                         }}
                     />
-
 
                     {/* Selected Questions */}
                     <div className="mt-3 space-y-2">
@@ -200,15 +199,15 @@ const CreateContestForm = ({ onClose, questions, onCreate }) => {
                             return (
                                 <div
                                     key={id}
-                                    className="flex justify-between items-center bg-gray-100 px-3 py-2 rounded-md"
+                                    className="flex justify-between items-center bg-bg-tertiary border border-border-primary px-3 py-2 rounded-xl text-xs font-medium"
                                 >
-                                    <span>{q?.title}</span>
+                                    <span className="text-text-primary">{q?.title}</span>
                                     <button
                                         type="button"
                                         onClick={() =>
                                             setSelectedQuestions(selectedQuestions.filter((qid) => qid !== id))
                                         }
-                                        className="text-red-500 hover:underline"
+                                        className="text-status-danger hover:opacity-80 font-semibold cursor-pointer"
                                     >
                                         Remove
                                     </button>
@@ -216,121 +215,120 @@ const CreateContestForm = ({ onClose, questions, onCreate }) => {
                             );
                         })}
                     </div>
-
                 </div>
 
-                {/* Start Time */}
-                <div>
-                    <label className="block text-gray-700 font-medium mb-1">
-                        Start Time
-                    </label>
-                    <input
-                        {...formik.getFieldProps("startTime")}
-                        type="datetime-local"
-                        className={`w-full px-3 py-2 border ${formik.touched.startTime && formik.errors.startTime
-                            ? "border-red-500"
-                            : "border-gray-300"
-                            } rounded-md focus:ring-2 focus:ring-blue-500`}
-                    />
-                    {formik.touched.startTime && formik.errors.startTime && (
-                        <p className="text-red-500 text-sm mt-1">
-                            {formik.errors.startTime}
-                        </p>
-                    )}
-                </div>
+                {/* Grid: Start Time & End Time */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label className="block text-xs font-semibold text-text-secondary mb-1">
+                            Start Time
+                        </label>
+                        <input
+                            {...formik.getFieldProps("startTime")}
+                            type="datetime-local"
+                            className={`w-full px-3.5 py-2.5 bg-bg-input text-text-primary border rounded-xl text-sm focus:outline-none ${
+                                formik.touched.startTime && formik.errors.startTime
+                                    ? "border-status-danger"
+                                    : "border-border-primary focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20"
+                            }`}
+                        />
+                        {formik.touched.startTime && formik.errors.startTime && (
+                            <p className="text-status-danger text-xs mt-1">
+                                {formik.errors.startTime}
+                            </p>
+                        )}
+                    </div>
 
-                {/* End Time */}
-                <div>
-                    <label className="block text-gray-700 font-medium mb-1">
-                        End Time
-                    </label>
-                    <input
-                        {...formik.getFieldProps("endTime")}
-                        type="datetime-local"
-                        className={`w-full px-3 py-2 border ${formik.touched.endTime && formik.errors.endTime
-                            ? "border-red-500"
-                            : "border-gray-300"
-                            } rounded-md focus:ring-2 focus:ring-blue-500`}
-                    />
-                    {formik.touched.endTime && formik.errors.endTime && (
-                        <p className="text-red-500 text-sm mt-1">
-                            {formik.errors.endTime}
-                        </p>
-                    )}
+                    <div>
+                        <label className="block text-xs font-semibold text-text-secondary mb-1">
+                            End Time
+                        </label>
+                        <input
+                            {...formik.getFieldProps("endTime")}
+                            type="datetime-local"
+                            className={`w-full px-3.5 py-2.5 bg-bg-input text-text-primary border rounded-xl text-sm focus:outline-none ${
+                                formik.touched.endTime && formik.errors.endTime
+                                    ? "border-status-danger"
+                                    : "border-border-primary focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20"
+                            }`}
+                        />
+                        {formik.touched.endTime && formik.errors.endTime && (
+                            <p className="text-status-danger text-xs mt-1">
+                                {formik.errors.endTime}
+                            </p>
+                        )}
+                    </div>
                 </div>
 
                 {/* Duration */}
                 <div>
-                    <label className="block text-gray-700 font-medium mb-1">
+                    <label className="block text-xs font-semibold text-text-secondary mb-1">
                         Duration (in minutes)
                     </label>
                     <input
                         {...formik.getFieldProps("duration")}
                         type="number"
                         placeholder="60"
-                        className={`w-full px-3 py-2 border ${formik.touched.duration && formik.errors.duration
-                            ? "border-red-500"
-                            : "border-gray-300"
-                            } rounded-md focus:ring-2 focus:ring-blue-500`}
+                        className={`w-full px-3.5 py-2.5 bg-bg-input text-text-primary placeholder:text-text-muted border rounded-xl text-sm focus:outline-none ${
+                            formik.touched.duration && formik.errors.duration
+                                ? "border-status-danger"
+                                : "border-border-primary focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20"
+                        }`}
                     />
                     {formik.touched.duration && formik.errors.duration && (
-                        <p className="text-red-500 text-sm mt-1">
+                        <p className="text-status-danger text-xs mt-1">
                             {formik.errors.duration}
                         </p>
                     )}
                 </div>
+
                 {/* Link */}
                 <div>
-                    <label className="block text-gray-700 font-medium mb-1">
-                        Link (Optional)
+                    <label className="block text-xs font-semibold text-text-secondary mb-1">
+                        Custom Link (Optional)
                     </label>
                     <input
                         {...formik.getFieldProps("link")}
                         type="text"
-                        placeholder="Custom Link"
-                        className={`w-full px-3 py-2 border ${formik.touched.link && formik.errors.link
-                            ? "border-red-500"
-                            : linkAvailable === true
-                                ? "border-green-500"
-                                : "border-gray-300"
-                            } rounded-md focus:ring-2 focus:ring-blue-500`}
-
-
+                        placeholder="custom-contest-slug"
+                        className={`w-full px-3.5 py-2.5 bg-bg-input text-text-primary placeholder:text-text-muted border rounded-xl text-sm focus:outline-none ${
+                            formik.touched.link && formik.errors.link
+                                ? "border-status-danger"
+                                : linkAvailable === true
+                                ? "border-status-success"
+                                : "border-border-primary focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20"
+                        }`}
                     />
 
                     {checkingLink && (
-                        <p className="text-sm text-gray-500 mt-1">Checking availability...</p>
+                        <p className="text-xs text-text-muted mt-1">Checking availability...</p>
                     )}
 
                     {!checkingLink && linkAvailable === true && !formik.errors.link && (
-                        <p className="text-sm text-green-600 mt-1">Link is available ✅</p>
+                        <p className="text-xs text-status-success mt-1">Link is available ✅</p>
                     )}
 
-
                     {formik.errors.link && (
-                        <p className="text-red-500 text-sm mt-1">
+                        <p className="text-status-danger text-xs mt-1">
                             {formik.errors.link}
                         </p>
                     )}
                 </div>
 
-
-
-                <button
-                    type="submit"
-                    disabled={submitted}
-                    className={`bg-blue-500 text-white px-4 py-2 rounded-md shadow transition
-    ${submitted
-                            ? "opacity-50 cursor-not-allowed"
-                            : "hover:bg-blue-600 cursor-pointer"
+                <div className="pt-2">
+                    <button
+                        type="submit"
+                        disabled={submitted}
+                        className={`w-full py-2.5 rounded-xl font-semibold transition text-white text-sm shadow-xs ${
+                            submitted
+                                ? "bg-brand-primary/50 cursor-not-allowed"
+                                : "bg-brand-primary hover:bg-brand-hover hover:shadow-md cursor-pointer"
                         }`}
-                >
-
-
-                    {submitted ? "Saving..." : "Save Contest"}
-                </button>
+                    >
+                        {submitted ? "Saving Contest..." : "Save Contest"}
+                    </button>
+                </div>
             </form>
-            {/* </div> */}
         </div>
     );
 };

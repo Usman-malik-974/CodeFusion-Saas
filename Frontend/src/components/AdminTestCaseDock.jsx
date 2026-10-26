@@ -14,7 +14,7 @@ const AdminTestCaseDock = ({
     customOutput,
     useCustomInput,
     setUseCustomInput,
-    testCaseRunSuccess, // ✅ new prop
+    testCaseRunSuccess,
     isEditable,
 }) => {
     const [isOpen, setIsOpen] = useState(true);
@@ -23,15 +23,12 @@ const AdminTestCaseDock = ({
 
     useEffect(() => {
         if (errorMessage) {
-            // ✅ Priority: Error → Console
             setActiveTab("console");
             setIsOpen(true);
         } else if (testCaseRunSuccess && results?.length) {
-            // ✅ No error → TestCases
             setActiveTab("testcases");
             setIsOpen(true);
         } else if (customOutput) {
-            // ✅ Optional: custom output without error
             setActiveTab("console");
             setIsOpen(true);
         }
@@ -44,26 +41,22 @@ const AdminTestCaseDock = ({
         }
     }, [results, currentIndex]);
 
-
     return (
         <div
-            className={`absolute bottom-0 left-0 right-0 border-t shadow-lg transition-transform duration-300 ${isDark ? "bg-neutral-800 border-neutral-700" : "bg-white border-gray-300"
-                }`}
+            className="absolute bottom-0 left-0 right-0 border-t border-border-primary shadow-xl bg-bg-secondary text-text-primary transition-all duration-300"
             style={{ height: isOpen ? "250px" : "40px", zIndex: 50 }}
         >
             {/* Header with tabs */}
-            <div
-                className={`flex items-center justify-between px-4 h-10 ${isDark ? "bg-neutral-700 text-gray-200" : "bg-gray-100 text-gray-800"
-                    }`}
-            >
+            <div className="flex items-center justify-between px-4 h-10 bg-bg-tertiary text-text-secondary border-b border-border-primary">
                 <div className="flex h-full items-center">
                     {/* Test Cases Tab */}
                     <button
-                        onClick={() => { setActiveTab("testcases") }}
-                        className={`px-4 font-medium text-sm flex items-center border-b-2 transition-colors ${activeTab === "testcases"
-                            ? "border-blue-500 text-blue-500"
-                            : "border-transparent hover:text-blue-400"
-                            }`}
+                        onClick={() => setActiveTab("testcases")}
+                        className={`px-4 h-full font-semibold text-xs flex items-center border-b-2 transition-colors cursor-pointer ${
+                            activeTab === "testcases"
+                                ? "border-brand-primary text-brand-primary"
+                                : "border-transparent text-text-muted hover:text-text-primary"
+                        }`}
                     >
                         Test Cases
                     </button>
@@ -71,22 +64,24 @@ const AdminTestCaseDock = ({
                     {/* Console Tab */}
                     <button
                         onClick={() => setActiveTab("console")}
-                        className={`px-4 font-medium text-sm flex items-center border-b-2 transition-colors ${activeTab === "console"
-                            ? "border-blue-500 text-blue-500"
-                            : "border-transparent hover:text-blue-400"
-                            }`}
+                        className={`px-4 h-full font-semibold text-xs flex items-center border-b-2 transition-colors cursor-pointer ${
+                            activeTab === "console"
+                                ? "border-brand-primary text-brand-primary"
+                                : "border-transparent text-text-muted hover:text-text-primary"
+                        }`}
                     >
                         Console
                     </button>
 
                     {/* Custom Input Tab + Checkbox */}
-                    <div className="flex items-center">
+                    <div className="flex items-center gap-2 pl-3">
                         <button
                             onClick={() => setActiveTab("custominput")}
-                            className={`px-3 font-medium text-sm flex items-center border-b-2 transition-colors ${activeTab === "custominput"
-                                ? "border-blue-500 text-blue-500"
-                                : "border-transparent hover:text-blue-400"
-                                }`}
+                            className={`px-2 h-full font-semibold text-xs flex items-center border-b-2 transition-colors cursor-pointer ${
+                                activeTab === "custominput"
+                                    ? "border-brand-primary text-brand-primary"
+                                    : "border-transparent text-text-muted hover:text-text-primary"
+                            }`}
                         >
                             Custom Input
                         </button>
@@ -96,19 +91,19 @@ const AdminTestCaseDock = ({
                             onChange={(e) => {
                                 const checked = e.target.checked;
                                 setUseCustomInput(checked);
-                                if (checked) setActiveTab("custominput"); // ✅ jump to Custom Input tab
+                                if (checked) setActiveTab("custominput");
                             }}
+                            className="rounded border-border-primary text-brand-primary focus:ring-brand-primary cursor-pointer"
                         />
-
                     </div>
                 </div>
 
                 {/* Expand/Collapse */}
                 <button
                     onClick={() => setIsOpen(!isOpen)}
-                    className="text-xs border px-2 py-1 rounded"
+                    className="text-xs border border-border-primary px-2.5 py-1 rounded-md bg-bg-secondary text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
                 >
-                    {isOpen ? "▼" : "▲"}
+                    {isOpen ? "▼ Collapse" : "▲ Expand"}
                 </button>
             </div>
 
@@ -117,18 +112,15 @@ const AdminTestCaseDock = ({
                     {/* Console View */}
                     {activeTab === "console" && (
                         <div
-                            className={`p-4 font-mono text-sm overflow-auto ${isDark
-                                ? "bg-neutral-900 text-gray-100"
-                                : "bg-gray-50 text-gray-900"
-                                }`}
+                            className="p-4 font-mono text-xs overflow-auto bg-bg-input text-text-primary"
                             style={{ height: "calc(100% - 40px)" }}
                         >
                             {errorMessage ? (
-                                <pre className="text-red-500">Error: {errorMessage}</pre>
+                                <pre className="text-status-danger-text font-semibold">Error: {errorMessage}</pre>
                             ) : customOutput ? (
-                                <pre className="text-green-00">{customOutput}</pre>
+                                <pre className="text-status-success-text">{customOutput}</pre>
                             ) : (
-                                "Console output will appear here..."
+                                <span className="text-text-muted italic">Console output will appear here...</span>
                             )}
                         </div>
                     )}
@@ -137,50 +129,43 @@ const AdminTestCaseDock = ({
                     {activeTab === "testcases" && (
                         <>
                             {/* Test case tabs */}
-                            <div className={`flex border-b ${isDark ? "border-neutral-700" : "border-gray-300"}`}>
+                            <div className="flex items-center border-b border-border-primary bg-bg-tertiary/40 overflow-x-auto">
                                 {testCases?.map((_, idx) => (
-                                    <div key={idx} className="relative">
+                                    <div key={idx} className="relative flex items-center">
                                         <button
                                             onClick={() => setCurrentIndex(idx)}
-                                            className={`px-4 py-2 text-sm font-medium flex items-center gap-2 ${currentIndex === idx
-                                                ? isDark
-                                                    ? "bg-neutral-700 text-blue-400"
-                                                    : "bg-gray-200 text-blue-600"
-                                                : isDark
-                                                    ? "hover:bg-neutral-700 text-gray-300"
-                                                    : "hover:bg-gray-100 text-gray-800"
-                                                }`}
+                                            className={`px-4 py-2 text-xs font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+                                                currentIndex === idx
+                                                    ? "bg-bg-secondary text-brand-primary border-brand-primary"
+                                                    : "border-transparent text-text-muted hover:text-text-primary hover:bg-bg-tertiary"
+                                            }`}
                                         >
                                             <span>Case {idx + 1}</span>
                                             {results && results[idx]?.verdict && (
                                                 results[idx].verdict === "Passed" ? (
-                                                    <FiCheck className="text-green-500 font-bold text-lg" />
-                                                ) : results[idx].verdict === "Failed" ? (
-                                                    <FiX className="text-red-500 font-bold text-lg" />
+                                                    <FiCheck className="text-status-success-text font-bold text-sm" />
                                                 ) : (
-                                                    <span className="text-red-500 font-medium">
-                                                        {results[idx].verdict}
-                                                    </span>
+                                                    <FiX className="text-status-danger-text font-bold text-sm" />
                                                 )
                                             )}
 
                                             {/* Only show remove button in editable mode */}
                                             {isEditable && (
-                                                <button
+                                                <span
                                                     onClick={(e) => {
-                                                        e.stopPropagation(); // Prevent switching tab
+                                                        e.stopPropagation();
                                                         if (window.confirm(`Are you sure you want to remove Test Case ${idx + 1}?`)) {
                                                             const updated = [...testCases];
                                                             updated.splice(idx, 1);
                                                             setTestCases(updated);
-                                                            if (currentIndex >= updated.length) setCurrentIndex(updated.length - 1);
+                                                            if (currentIndex >= updated.length) setCurrentIndex(Math.max(0, updated.length - 1));
                                                         }
                                                     }}
-                                                    className="ml-1 text-sm text-red-500 hover:text-red-700"
+                                                    className="ml-1 text-sm text-status-danger-text hover:opacity-80 px-1 rounded cursor-pointer"
                                                     title="Remove Test Case"
                                                 >
                                                     ×
-                                                </button>
+                                                </span>
                                             )}
                                         </button>
                                     </div>
@@ -190,26 +175,26 @@ const AdminTestCaseDock = ({
                                 {isEditable && (
                                     <button
                                         onClick={() => {
-                                            const updated = [...testCases, { input: "", output: "", hidden: false }];
+                                            const updated = [...testCases, { input: "", output: "", hidden: false, marks: "10" }];
                                             setTestCases(updated);
-                                            setCurrentIndex(updated.length - 1); // switch to new test case
+                                            setCurrentIndex(updated.length - 1);
                                         }}
-                                        className="px-3 ml-2 font-bold text-lg text-blue-500 hover:text-blue-600"
+                                        className="px-3 py-1 ml-2 font-bold text-sm text-brand-primary hover:bg-bg-tertiary rounded-lg transition-colors cursor-pointer"
                                         title="Add Test Case"
                                     >
-                                        +
+                                        + Add Case
                                     </button>
                                 )}
                             </div>
 
-                            {/* Test case content (Input/Output/Actual) */}
-                            <div className="p-4 flex gap-6">
+                            {/* Test case content (Input/Output/Marks/Actual) */}
+                            <div className="p-4 flex gap-4 overflow-y-auto" style={{ height: "calc(100% - 82px)" }}>
                                 {/* Input */}
-                                <div className="flex-1">
-                                    <div className="flex items-center justify-between mb-1">
-                                        <span className="font-semibold text-sm">Input</span>
+                                <div className="flex-1 flex flex-col">
+                                    <div className="flex items-center justify-between mb-1.5">
+                                        <span className="font-semibold text-xs text-text-secondary">Input</span>
                                         <div className="flex gap-2 items-center">
-                                            <span className="text-sm font-semibold">Visibility</span>
+                                            <span className="text-[11px] font-semibold text-text-muted">Visibility</span>
                                             <div
                                                 onClick={() => {
                                                     if (isEditable) {
@@ -221,9 +206,9 @@ const AdminTestCaseDock = ({
                                                 className={`cursor-pointer ${isEditable ? "" : "opacity-50 pointer-events-none"}`}
                                             >
                                                 {testCases[currentIndex]?.hidden ? (
-                                                    <FiEyeOff className="text-red-400" title="Hidden Test Case" />
+                                                    <FiEyeOff className="text-status-danger-text" title="Hidden Test Case" />
                                                 ) : (
-                                                    <FiEye className="text-green-500" title="Public Test Case" />
+                                                    <FiEye className="text-status-success-text" title="Public Test Case" />
                                                 )}
                                             </div>
                                         </div>
@@ -236,16 +221,15 @@ const AdminTestCaseDock = ({
                                             updated[currentIndex].input = e.target.value;
                                             setTestCases(updated);
                                         }}
-                                        className={`w-full h-20 p-2 rounded border resize-none text-sm ${isDark
-                                            ? "bg-neutral-900 border-neutral-700 text-gray-100"
-                                            : "bg-gray-50 border-gray-300 text-gray-900"
-                                            }`}
+                                        className={`w-full flex-1 p-2 rounded-lg border border-border-primary bg-bg-input text-text-primary font-mono text-xs resize-none outline-none ${
+                                            isEditable ? "focus:ring-1 focus:ring-brand-primary" : ""
+                                        }`}
                                     />
                                 </div>
 
                                 {/* Expected Output */}
-                                <div className="flex-1">
-                                    <span className="font-semibold text-sm">Expected Output</span>
+                                <div className="flex-1 flex flex-col">
+                                    <span className="font-semibold text-xs text-text-secondary mb-1.5">Expected Output</span>
                                     <textarea
                                         readOnly={!isEditable}
                                         value={testCases[currentIndex]?.output || ""}
@@ -254,15 +238,15 @@ const AdminTestCaseDock = ({
                                             updated[currentIndex].output = e.target.value;
                                             setTestCases(updated);
                                         }}
-                                        className={`w-full h-20 p-2 rounded border resize-none text-sm ${isDark
-                                            ? "bg-neutral-900 border-neutral-700 text-gray-100"
-                                            : "bg-gray-50 border-gray-300 text-gray-900"
-                                            }`}
+                                        className={`w-full flex-1 p-2 rounded-lg border border-border-primary bg-bg-input text-text-primary font-mono text-xs resize-none outline-none ${
+                                            isEditable ? "focus:ring-1 focus:ring-brand-primary" : ""
+                                        }`}
                                     />
                                 </div>
 
-                                <div className="flex-1">
-                                    <span className="font-semibold text-sm">Marks</span>
+                                {/* Marks */}
+                                <div className="w-24 flex flex-col">
+                                    <span className="font-semibold text-xs text-text-secondary mb-1.5">Marks</span>
                                     <textarea
                                         readOnly={!isEditable}
                                         value={testCases[currentIndex]?.marks || ""}
@@ -271,52 +255,42 @@ const AdminTestCaseDock = ({
                                             updated[currentIndex].marks = e.target.value;
                                             setTestCases(updated);
                                         }}
-                                        className={`w-full h-20 p-2 rounded border resize-none text-sm ${isDark
-                                            ? "bg-neutral-900 border-neutral-700 text-gray-100"
-                                            : "bg-gray-50 border-gray-300 text-gray-900"
-                                            }`}
+                                        className={`w-full flex-1 p-2 rounded-lg border border-border-primary bg-bg-input text-text-primary font-mono text-xs resize-none outline-none ${
+                                            isEditable ? "focus:ring-1 focus:ring-brand-primary" : ""
+                                        }`}
                                     />
                                 </div>
 
                                 {/* Actual Output */}
-                                <div className="flex-1">
-                                    <span className="font-semibold text-sm">Your Output</span>
+                                <div className="flex-1 flex flex-col">
+                                    <span className="font-semibold text-xs text-text-secondary mb-1.5">Your Output</span>
                                     <textarea
                                         readOnly
                                         value={results && results[currentIndex]?.actual ? results[currentIndex]?.actual : ""}
-                                        className={`w-full h-20 p-2 rounded border resize-none text-sm ${results && results[currentIndex]?.actual === testCases[currentIndex]?.output
-                                            ? "border-green-500 text-green-600"
-                                            : results && results[currentIndex]?.actual
-                                                ? "border-red-500 text-red-600"
-                                                : isDark
-                                                    ? "bg-neutral-900 border-neutral-700 text-gray-100"
-                                                    : "bg-gray-50 border-gray-300 text-gray-900"
-                                            }`}
+                                        className={`w-full flex-1 p-2 rounded-lg border font-mono text-xs resize-none outline-none ${
+                                            results && results[currentIndex]?.actual === testCases[currentIndex]?.output
+                                                ? "border-status-success-border text-status-success-text bg-status-success-bg/20"
+                                                : results && results[currentIndex]?.actual
+                                                    ? "border-status-danger-border text-status-danger-text bg-status-danger-bg/20"
+                                                    : "border-border-primary bg-bg-input text-text-primary"
+                                        }`}
                                     />
                                 </div>
                             </div>
                         </>
                     )}
 
-
-
                     {/* Custom Input View */}
                     {activeTab === "custominput" && (
                         <div
-                            className={`p-4 ${isDark
-                                ? "bg-neutral-900 text-gray-100"
-                                : "bg-gray-50 text-gray-900"
-                                }`}
+                            className="p-4 bg-bg-secondary"
                             style={{ height: "calc(100% - 40px)" }}
                         >
                             <textarea
                                 value={customInput}
                                 onChange={(e) => setCustomInput(e.target.value)}
                                 placeholder="Enter custom input here..."
-                                className={`w-full h-full p-2 rounded border resize-none text-sm ${isDark
-                                    ? "bg-neutral-800 border-neutral-700 text-gray-100"
-                                    : "bg-white border-gray-300 text-gray-900"
-                                    }`}
+                                className="w-full h-full p-3 rounded-lg border border-border-primary bg-bg-input text-text-primary font-mono text-xs resize-none outline-none focus:ring-1 focus:ring-brand-primary"
                             />
                         </div>
                     )}

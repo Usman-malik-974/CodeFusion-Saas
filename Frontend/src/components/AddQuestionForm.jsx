@@ -3,6 +3,7 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
+import { Plus, Trash2 } from 'lucide-react';
 
 const validationSchema = Yup.object().shape({
     title: Yup.string().required('Title is required'),
@@ -43,7 +44,6 @@ const AddQuestionForm = ({ onSubmit, onClose }) => {
         initialValues,
         validationSchema,
         validateOnChange: false,
-        // validateOnBlur:false,
         onSubmit: (values, { resetForm }) => {
             const formatted = {
                 ...values,
@@ -53,7 +53,6 @@ const AddQuestionForm = ({ onSubmit, onClose }) => {
                     .filter(tag => tag.length > 0)
             };
             if (onSubmit) {
-                console.log('Question submitted:', formatted);
                 onSubmit(formatted);
             } else {
                 toast.error('Internal Server Error!');
@@ -64,7 +63,7 @@ const AddQuestionForm = ({ onSubmit, onClose }) => {
     });
 
     const handleAddTestCase = () => {
-        formik.setFieldValue('testCases', [...formik.values.testCases, { input: '', output: '', hidden: false }]);
+        formik.setFieldValue('testCases', [...formik.values.testCases, { input: '', output: '', marks: 1, hidden: false }]);
     };
 
     const handleRemoveTestCase = (index) => {
@@ -76,249 +75,239 @@ const AddQuestionForm = ({ onSubmit, onClose }) => {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-blue-500 to-indigo-600 p-6 text-white">
-            <div className="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-lg text-gray-900">
-                <h2 className="text-3xl font-bold mb-6 text-center text-blue-500">Add New Question</h2>
+        <div className="w-full text-text-primary">
+            <h2 className="text-2xl font-bold mb-6 text-center text-text-primary">
+                Add New Question
+            </h2>
 
-                <form onSubmit={formik.handleSubmit} className="space-y-6">
-                    {/* Title */}
-                    <div>
-                        <label className="font-semibold">Title</label>
-                        <textarea
-                            {...formik.getFieldProps("title")}
-                            placeholder="Enter question title"
-                            className="w-full p-3 border rounded mt-1"
-                        />
-                        {formik.touched.title && formik.errors.title && (
-                            <div className="text-red-500 text-sm mt-1">{formik.errors.title}</div>
-                        )}
-                    </div>
+            <form onSubmit={formik.handleSubmit} className="space-y-5">
+                {/* Title */}
+                <div>
+                    <label className="block text-sm font-semibold text-text-secondary mb-1">Title</label>
+                    <input
+                        {...formik.getFieldProps("title")}
+                        placeholder="Enter question title"
+                        className="w-full p-3 bg-bg-input text-text-primary border border-border-primary rounded-xl focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20 text-sm"
+                    />
+                    {formik.touched.title && formik.errors.title && (
+                        <div className="text-status-danger text-xs mt-1">{formik.errors.title}</div>
+                    )}
+                </div>
 
-                    {/* Statement */}
+                {/* Statement */}
+                <div>
+                    <label className="block text-sm font-semibold text-text-secondary mb-1">Problem Statement</label>
+                    <textarea
+                        {...formik.getFieldProps("statement")}
+                        rows={4}
+                        placeholder="Describe the problem statement"
+                        className="w-full p-3 bg-bg-input text-text-primary border border-border-primary rounded-xl focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20 text-sm font-sans"
+                    />
+                    {formik.touched.statement && formik.errors.statement && (
+                        <div className="text-status-danger text-xs mt-1">
+                            {formik.errors.statement}
+                        </div>
+                    )}
+                </div>
+
+                {/* Input/Output Format */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label className="font-semibold">Statement</label>
+                        <label className="block text-sm font-semibold text-text-secondary mb-1">Input Format</label>
                         <textarea
-                            {...formik.getFieldProps("statement")}
-                            rows={5}
-                            placeholder="Describe the problem statement"
-                            className="w-full p-3 border rounded mt-1"
+                            {...formik.getFieldProps("inputFormat")}
+                            rows={3}
+                            placeholder="Describe input format"
+                            className="w-full p-3 bg-bg-input text-text-primary border border-border-primary rounded-xl focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20 text-sm"
                         />
-                        {formik.touched.statement && formik.errors.statement && (
-                            <div className="text-red-500 text-sm mt-1">
-                                {formik.errors.statement}
+                        {formik.touched.inputFormat && formik.errors.inputFormat && (
+                            <div className="text-status-danger text-xs mt-1">
+                                {formik.errors.inputFormat}
                             </div>
                         )}
                     </div>
-
-                    {/* Input/Output Format */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label className="font-semibold">Input Format</label>
-                            <textarea
-                                {...formik.getFieldProps("inputFormat")}
-                                placeholder="Describe input format"
-                                className="w-full p-3 border rounded mt-1"
-                            />
-                            {formik.touched.inputFormat && formik.errors.inputFormat && (
-                                <div className="text-red-500 text-sm mt-1">
-                                    {formik.errors.inputFormat}
-                                </div>
-                            )}
-                        </div>
-                        <div>
-                            <label className="font-semibold">Output Format</label>
-                            <textarea
-                                {...formik.getFieldProps("outputFormat")}
-                                placeholder="Describe output format"
-                                className="w-full p-3 border rounded mt-1"
-                            />
-                            {formik.touched.outputFormat && formik.errors.outputFormat && (
-                                <div className="text-red-500 text-sm mt-1">
-                                    {formik.errors.outputFormat}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Sample Input/Output */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label className="font-semibold">Sample Input</label>
-                            <textarea
-                                {...formik.getFieldProps("sampleInput")}
-                                placeholder="Provide sample input"
-                                className="w-full p-3 border rounded mt-1"
-                            />
-                            {formik.touched.sampleInput && formik.errors.sampleInput && (
-                                <div className="text-red-500 text-sm mt-1">
-                                    {formik.errors.sampleInput}
-                                </div>
-                            )}
-                        </div>
-                        <div>
-                            <label className="font-semibold">Sample Output</label>
-                            <textarea
-                                {...formik.getFieldProps("sampleOutput")}
-                                placeholder="Provide sample output"
-                                className="w-full p-3 border rounded mt-1"
-                            />
-                            {formik.touched.sampleOutput && formik.errors.sampleOutput && (
-                                <div className="text-red-500 text-sm mt-1">
-                                    {formik.errors.sampleOutput}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Tags & Difficulty */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label className="font-semibold">Tags (comma-separated)</label>
-                            <textarea
-                                {...formik.getFieldProps("tags")}
-                                placeholder="e.g. arrays, dp, strings"
-                                className="w-full p-3 border rounded mt-1"
-                            />
-                            {formik.touched.tags && formik.errors.tags && (
-                                <div className="text-red-500 text-sm mt-1">
-                                    {formik.errors.tags}
-                                </div>
-                            )}
-                        </div>
-                        <div>
-                            <label className="font-semibold">Difficulty</label>
-                            <select
-                                {...formik.getFieldProps("difficulty")}
-                                className="w-full p-3 border rounded mt-1"
-                            >
-                                <option value="Easy">Easy</option>
-                                <option value="Medium">Medium</option>
-                                <option value="Hard">Hard</option>
-                            </select>
-                            {formik.touched.difficulty && formik.errors.difficulty && (
-                                <div className="text-red-500 text-sm mt-1">
-                                    {formik.errors.difficulty}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Test Cases */}
                     <div>
-                        <label className="font-semibold">Test Cases</label>
-                        <div className="space-y-4 mt-2">
-                            {formik.values.testCases.map((tc, index) => (
-                                <div
-                                    key={index}
-                                    className="bg-gray-50 p-4 rounded shadow space-y-2"
-                                >
-                                    <div className="flex gap-4">
-                                        {/* Input */}
-                                        <div>
-                                            <textarea
-                                                name={`testCases.${index}.input`}
-                                                value={tc.input}
-                                                onChange={formik.handleChange}
-                                                onBlur={formik.handleBlur}
-                                                placeholder="Input"
-                                                className="p-2 border rounded"
-                                            />
-                                            {formik.touched.testCases?.[index]?.input &&
-                                                formik.errors.testCases?.[index]?.input && (
-                                                    <div className="text-red-500 text-sm mt-1">
-                                                        {formik.errors.testCases[index].input}
-                                                    </div>
-                                                )}
-                                        </div>
+                        <label className="block text-sm font-semibold text-text-secondary mb-1">Output Format</label>
+                        <textarea
+                            {...formik.getFieldProps("outputFormat")}
+                            rows={3}
+                            placeholder="Describe output format"
+                            className="w-full p-3 bg-bg-input text-text-primary border border-border-primary rounded-xl focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20 text-sm"
+                        />
+                        {formik.touched.outputFormat && formik.errors.outputFormat && (
+                            <div className="text-status-danger text-xs mt-1">
+                                {formik.errors.outputFormat}
+                            </div>
+                        )}
+                    </div>
+                </div>
 
-                                        {/* Output */}
+                {/* Sample Input/Output */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label className="block text-sm font-semibold text-text-secondary mb-1">Sample Input</label>
+                        <textarea
+                            {...formik.getFieldProps("sampleInput")}
+                            rows={3}
+                            placeholder="Provide sample input"
+                            className="w-full p-3 bg-bg-input text-text-primary font-mono border border-border-primary rounded-xl focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20 text-sm"
+                        />
+                        {formik.touched.sampleInput && formik.errors.sampleInput && (
+                            <div className="text-status-danger text-xs mt-1">
+                                {formik.errors.sampleInput}
+                            </div>
+                        )}
+                    </div>
+                    <div>
+                        <label className="block text-sm font-semibold text-text-secondary mb-1">Sample Output</label>
+                        <textarea
+                            {...formik.getFieldProps("sampleOutput")}
+                            rows={3}
+                            placeholder="Provide sample output"
+                            className="w-full p-3 bg-bg-input text-text-primary font-mono border border-border-primary rounded-xl focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20 text-sm"
+                        />
+                        {formik.touched.sampleOutput && formik.errors.sampleOutput && (
+                            <div className="text-status-danger text-xs mt-1">
+                                {formik.errors.sampleOutput}
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* Tags & Difficulty */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label className="block text-sm font-semibold text-text-secondary mb-1">Tags (comma-separated)</label>
+                        <input
+                            {...formik.getFieldProps("tags")}
+                            placeholder="e.g. arrays, dp, strings"
+                            className="w-full p-3 bg-bg-input text-text-primary border border-border-primary rounded-xl focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20 text-sm"
+                        />
+                        {formik.touched.tags && formik.errors.tags && (
+                            <div className="text-status-danger text-xs mt-1">
+                                {formik.errors.tags}
+                            </div>
+                        )}
+                    </div>
+                    <div>
+                        <label className="block text-sm font-semibold text-text-secondary mb-1">Difficulty</label>
+                        <select
+                            {...formik.getFieldProps("difficulty")}
+                            className="w-full p-3 bg-bg-input text-text-primary border border-border-primary rounded-xl focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20 text-sm"
+                        >
+                            <option value="Easy">Easy</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                        {formik.touched.difficulty && formik.errors.difficulty && (
+                            <div className="text-status-danger text-xs mt-1">
+                                {formik.errors.difficulty}
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* Test Cases */}
+                <div>
+                    <div className="flex justify-between items-center mb-2">
+                        <label className="text-sm font-semibold text-text-secondary">Test Cases</label>
+                        <button
+                            type="button"
+                            onClick={handleAddTestCase}
+                            className="flex items-center gap-1 text-xs font-semibold text-brand-primary hover:text-brand-hover"
+                        >
+                            <Plus size={14} /> Add Test Case
+                        </button>
+                    </div>
+
+                    <div className="space-y-3">
+                        {formik.values.testCases.map((tc, index) => (
+                            <div
+                                key={index}
+                                className="bg-bg-tertiary/50 border border-border-primary p-4 rounded-xl space-y-3"
+                            >
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                    <div>
+                                        <label className="block text-xs font-medium text-text-muted mb-1">Input</label>
+                                        <textarea
+                                            name={`testCases.${index}.input`}
+                                            value={tc.input}
+                                            onChange={formik.handleChange}
+                                            onBlur={formik.handleBlur}
+                                            placeholder="Input"
+                                            rows={2}
+                                            className="w-full p-2 bg-bg-input text-text-primary border border-border-primary rounded-lg text-xs font-mono"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-medium text-text-muted mb-1">Expected Output</label>
+                                        <textarea
+                                            name={`testCases.${index}.output`}
+                                            value={tc.output}
+                                            onChange={formik.handleChange}
+                                            onBlur={formik.handleBlur}
+                                            placeholder="Expected Output"
+                                            rows={2}
+                                            className="w-full p-2 bg-bg-input text-text-primary border border-border-primary rounded-lg text-xs font-mono"
+                                        />
+                                    </div>
+                                    <div className="flex flex-col justify-between">
                                         <div>
-                                            <textarea
-                                                name={`testCases.${index}.output`}
-                                                value={tc.output}
-                                                onChange={formik.handleChange}
-                                                onBlur={formik.handleBlur}
-                                                placeholder="Expected Output"
-                                                className="p-2 border rounded"
-                                            />
-                                            {formik.touched.testCases?.[index]?.output &&
-                                                formik.errors.testCases?.[index]?.output && (
-                                                    <div className="text-red-500 text-sm mt-1">
-                                                        {formik.errors.testCases[index].output}
-                                                    </div>
-                                                )}
-                                        </div>
-                                        <div>
-                                            <textarea
+                                            <label className="block text-xs font-medium text-text-muted mb-1">Marks</label>
+                                            <input
+                                                type="number"
                                                 name={`testCases.${index}.marks`}
                                                 value={tc.marks}
                                                 onChange={formik.handleChange}
                                                 onBlur={formik.handleBlur}
                                                 placeholder="Marks"
-                                                className="p-2 border rounded"
+                                                className="w-full p-2 bg-bg-input text-text-primary border border-border-primary rounded-lg text-xs"
                                             />
-                                            {formik.touched.testCases?.[index]?.marks &&
-                                                formik.errors.testCases?.[index]?.marks && (
-                                                    <div className="text-red-500 text-sm mt-1">
-                                                        {formik.errors.testCases[index].marks}
-                                                    </div>
-                                                )}
                                         </div>
+                                        <div className="flex items-center justify-between mt-2">
+                                            <label className="flex items-center gap-2 text-xs font-medium text-text-secondary cursor-pointer">
+                                                <input
+                                                    type="checkbox"
+                                                    name={`testCases.${index}.hidden`}
+                                                    checked={tc.hidden}
+                                                    onChange={(e) =>
+                                                        formik.setFieldValue(
+                                                            `testCases.${index}.hidden`,
+                                                            e.target.checked
+                                                        )
+                                                    }
+                                                    className="rounded border-border-primary text-brand-primary"
+                                                />
+                                                <span>Hidden Case</span>
+                                            </label>
 
-                                        {/* Hidden Checkbox */}
-                                        <label className="flex items-center space-x-2">
-                                            <input
-                                                type="checkbox"
-                                                name={`testCases.${index}.hidden`}
-                                                checked={tc.hidden}
-                                                onChange={(e) =>
-                                                    formik.setFieldValue(
-                                                        `testCases.${index}.hidden`,
-                                                        e.target.checked
-                                                    )
-                                                }
-                                                className="p-2 border rounded"
-                                            />
-                                            <span>Hidden</span>
-                                        </label>
+                                            {formik.values.testCases.length > 1 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleRemoveTestCase(index)}
+                                                    className="text-status-danger hover:opacity-80 text-xs flex items-center gap-1 cursor-pointer"
+                                                >
+                                                    <Trash2 size={13} /> Remove
+                                                </button>
+                                            )}
+                                        </div>
                                     </div>
-
-                                    {/* Remove Button */}
-                                    {formik.values.testCases.length > 1 && (
-                                        <div className="text-right">
-                                            <button
-                                                type="button"
-                                                onClick={() => handleRemoveTestCase(index)}
-                                                className="text-red-500 hover:text-red-700 text-sm"
-                                            >
-                                                Remove Test Case
-                                            </button>
-                                        </div>
-                                    )}
                                 </div>
-                            ))}
-
-                            <button
-                                type="button"
-                                onClick={handleAddTestCase}
-                                className="text-blue-600 hover:underline text-sm mt-2"
-                            >
-                                + Add Test Case
-                            </button>
-                        </div>
+                            </div>
+                        ))}
                     </div>
+                </div>
 
-                    {/* Submit */}
-                    <div className="text-center pt-4">
-                        <button
-                            type="submit"
-                            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md transition duration-200"
-                        >
-                            Submit Question
-                        </button>
-                    </div>
-                </form>
-            </div>
+                {/* Submit Button */}
+                <div className="text-right pt-4 border-t border-border-primary">
+                    <button
+                        type="submit"
+                        className="bg-brand-primary hover:bg-brand-hover text-white font-semibold px-6 py-2.5 rounded-xl shadow-sm hover:shadow transition-all cursor-pointer text-sm"
+                    >
+                        Submit Question
+                    </button>
+                </div>
+            </form>
         </div>
     );
 };

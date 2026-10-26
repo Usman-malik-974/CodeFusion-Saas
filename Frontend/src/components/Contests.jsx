@@ -15,9 +15,11 @@ import EditLiveContestForm from "./EditLiveContestForm";
 // import LeaderBoard from "./LeaderBoard";
 import { endContest } from "../shared/networking/api/contestApi/endContest";
 import { useNavigate } from "react-router-dom";
+import HashLoader from "react-spinners/HashLoader";
 
 const Contests = () => {
   const [activeTab, setActiveTab] = useState("live");
+  const [isLoading, setIsLoading] = useState(true);
   const [previousContests, setPreviousContests] = useState([]);
   const [liveContests, setLiveContests] = useState([]);
   const [upcomingContests, setUpcomingContests] = useState([]);
@@ -34,7 +36,7 @@ const Contests = () => {
   // When clicking edit
 
   const dispatch = useDispatch();
-  const navigate=useNavigate();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchQuestions = async () => {
@@ -78,27 +80,38 @@ const Contests = () => {
 
   useEffect(() => {
     async function getContests() {
-      const now = Date.now();
+      setIsLoading(true);
+      try {
+        const now = Date.now();
 
-      if (activeTab === "upcoming") {
-        const res = await getUpcomingContests();
-        setUpcomingContests(
-          res.contests.map((contest) => {
-            const diff = new Date(contest.startTime).getTime() - now;
-            return { ...contest, timeLeft: diff > 0 ? formatDiff(diff) : "" };
-          })
-        );
-      } else if (activeTab === "live") {
-        const res = await getLiveContests();
-        setLiveContests(
-          res.contests.map((contest) => {
-            const diff = new Date(contest.endTime).getTime() - now;
-            return { ...contest, timeLeft: diff > 0 ? formatDiff(diff) : "" };
-          })
-        );
-      } else if (activeTab === "previous") {
-        const res = await getRecentContests();
-        setPreviousContests(res.contests);
+        if (activeTab === "upcoming") {
+          const res = await getUpcomingContests();
+          setUpcomingContests(
+            res?.contests
+              ? res.contests.map((contest) => {
+                  const diff = new Date(contest.startTime).getTime() - now;
+                  return { ...contest, timeLeft: diff > 0 ? formatDiff(diff) : "" };
+                })
+              : []
+          );
+        } else if (activeTab === "live") {
+          const res = await getLiveContests();
+          setLiveContests(
+            res?.contests
+              ? res.contests.map((contest) => {
+                  const diff = new Date(contest.endTime).getTime() - now;
+                  return { ...contest, timeLeft: diff > 0 ? formatDiff(diff) : "" };
+                })
+              : []
+          );
+        } else if (activeTab === "previous") {
+          const res = await getRecentContests();
+          setPreviousContests(res?.contests || []);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setIsLoading(false);
       }
     }
     getContests();
@@ -165,6 +178,13 @@ const Contests = () => {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    const persistedActiveTab = localStorage.getItem("activeTab");
+    if (persistedActiveTab) {
+      setActiveTab(persistedActiveTab);
+    }
+  }, [])
+
   const formatDiff = (ms) => {
     const days = Math.floor(ms / (1000 * 60 * 60 * 24));
     const hours = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
@@ -212,7 +232,7 @@ const Contests = () => {
   const handleLeaderBoardClick = useCallback((id) => {
     // setLeaderBoardContestId(id);
     // setShowLeaderBoard(true);
-    navigate("/admin/leaderboard",{state:{contestId:id}});
+    navigate("/admin/leaderboard", { state: { contestId: id } });
   }, []);
 
   const handleLeaderBoardClose = useCallback(() => {
@@ -238,22 +258,19 @@ const Contests = () => {
     toast.success(res.message);
   })
 
-  return (
-    <div className="p-4 relative">
-      {/* {showLeaderBoard && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-40 z-50">
-          <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-7xl max-h-[90vh] overflow-y-auto relative no-scrollbar animate-fadeIn">
-            <LeaderBoard
-              onClose={handleLeaderBoardClose}
-              contestId={leaderBoardContestId}
-            />
-          </div>
-        </div>
-      )} */}
 
+
+  const handleSetActiveTab = useCallback((tab) => {
+    localStorage.setItem("activeTab", tab);
+    setActiveTab(tab);
+  }, []);
+
+
+  return (
+    <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 relative">
       {showEditLiveContestForm && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-40 z-50">
-          <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-3xl max-h-[90vh] overflow-y-auto relative no-scrollbar animate-fadeIn">
+        <div className="fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-xs z-50 p-4">
+          <div className="bg-bg-secondary border border-border-primary rounded-2xl shadow-2xl p-6 sm:p-8 w-full max-w-3xl max-h-[90vh] overflow-y-auto relative no-scrollbar animate-fadeIn text-text-primary">
             <EditLiveContestForm
               onClose={() => setShowEditLiveContestForm(false)}
               onLiveUpdateTime={handleLiveUpdateTime}
@@ -262,9 +279,10 @@ const Contests = () => {
           </div>
         </div>
       )}
+
       {showCreateContestForm && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-40 z-50">
-          <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-3xl max-h-[90vh] overflow-y-auto relative no-scrollbar animate-fadeIn">
+        <div className="fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-xs z-50 p-4">
+          <div className="bg-bg-secondary border border-border-primary rounded-2xl shadow-2xl p-6 sm:p-8 w-full max-w-3xl max-h-[90vh] overflow-y-auto relative no-scrollbar animate-fadeIn text-text-primary">
             <CreateContestForm
               onClose={() => setShowCreateContestForm(false)}
               onCreate={(contest) => {
@@ -275,57 +293,61 @@ const Contests = () => {
           </div>
         </div>
       )}
+
       {showUpdateContestForm && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-40 z-50">
-          <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-3xl max-h-[90vh] overflow-y-auto relative no-scrollbar animate-fadeIn">
+        <div className="fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-xs z-50 p-4">
+          <div className="bg-bg-secondary border border-border-primary rounded-2xl shadow-2xl p-6 sm:p-8 w-full max-w-3xl max-h-[90vh] overflow-y-auto relative no-scrollbar animate-fadeIn text-text-primary">
             <UpdateContestForm
               onClose={handleUpdateFormClose}
               onUpdate={handleUpdateUpcomingContest}
-              // onCreate={(contest) => {
-              //   setUpcomingContests([...upcomingContests, contest]);
-              // }}
               prevData={editContestData}
               questions={questions}
             />
           </div>
         </div>
       )}
-      {/* Heading */}
-      <h3 className="text-3xl text-blue-500 font-bold text-center mb-8 tracking-wide">
-        Contest Management
-      </h3>
 
-      {/* Create button */}
-      <div className="flex items-center justify-end mb-6">
+      {/* Header and Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-text-primary tracking-tight">
+            Contest Management
+          </h2>
+          <p className="text-sm text-text-secondary mt-0.5">
+            Host live coding contests, schedule upcoming events, and view leaderboard rankings
+          </p>
+        </div>
+
         <button
-          className="bg-blue-500 text-white text-sm px-5 py-2.5 rounded-lg shadow hover:bg-blue-600 hover:scale-105 transition-all"
+          className="bg-brand-primary hover:bg-brand-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs hover:shadow transition-all cursor-pointer self-start sm:self-auto shrink-0"
           onClick={() => setShowCreateContestForm(true)}
         >
           + Create Contest
         </button>
       </div>
 
-      {/* Tabs */}
-      <div className="flex justify-center mb-8">
-        <div className="flex bg-gray-100 rounded-xl p-1">
+      {/* Filter Tabs */}
+      <div className="flex justify-start sm:justify-center mb-8 overflow-x-auto pb-1">
+        <div className="flex bg-bg-tertiary/70 border border-border-primary rounded-xl p-1 gap-1">
           {[
-            { key: "previous", label: "Previous", icon: History, color: "red" },
-            { key: "live", label: "Live", icon: PlayCircle, color: "green" },
-            { key: "upcoming", label: "Upcoming", icon: Clock, color: "blue" },
-          ].map(({ key, label, icon: Icon, color }) => {
+            { key: "previous", label: "Previous", icon: History, activeStyle: "bg-status-danger-bg text-status-danger border-status-danger/30" },
+            { key: "live", label: "Live Contests", icon: PlayCircle, activeStyle: "bg-status-success-bg text-status-success border-status-success/30" },
+            { key: "upcoming", label: "Upcoming", icon: Clock, activeStyle: "bg-brand-light text-brand-primary border-brand-border/40" },
+          ].map(({ key, label, icon: Icon, activeStyle }) => {
             const active = activeTab === key;
             return (
               <button
                 key={key}
-                className={`flex items-center gap-2 px-5 py-2 rounded-lg font-medium text-sm transition-all cursor-pointer
-              ${active
-                    ? `bg-${color}-100 text-${color}-600 shadow-sm border border-${color}-200`
-                    : "text-gray-500 hover:text-gray-700"
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-xs sm:text-sm transition-all cursor-pointer border
+                  ${
+                    active
+                      ? `${activeStyle} font-semibold shadow-xs`
+                      : "border-transparent text-text-secondary hover:text-text-primary hover:bg-bg-hover"
                   }`}
-                onClick={() => setActiveTab(key)}
+                onClick={() => handleSetActiveTab(key)}
               >
-                <Icon size={16} className={active ? `text-${color}-600` : "text-gray-400"} />
-                {label}
+                <Icon size={16} />
+                <span>{label}</span>
               </button>
             );
           })}
@@ -334,57 +356,75 @@ const Contests = () => {
 
       {/* Tab Content */}
       <div className="space-y-4">
-        {activeTab === "previous" &&
-          (previousContests.length > 0 ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {previousContests.map((contest) => (
-                <AdminContestCard key={contest.id}
-                  contest={contest}
-                  onLeaderBoardClick={handleLeaderBoardClick}
-                  type="previous"
-                />
+        {isLoading ? (
+          <div className="flex items-center justify-center h-64 bg-bg-secondary border border-border-primary rounded-2xl">
+            <HashLoader color="#3B82F6" size={60} />
+          </div>
+        ) : (
+          <>
+            {activeTab === "previous" &&
+              (previousContests.length > 0 ? (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {previousContests.map((contest) => (
+                    <AdminContestCard
+                      key={contest.id}
+                      contest={contest}
+                      onLeaderBoardClick={handleLeaderBoardClick}
+                      type="previous"
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-16 bg-bg-secondary border border-border-primary rounded-2xl">
+                  <h3 className="text-lg font-semibold text-text-muted">No previous contests</h3>
+                  <p className="text-sm text-text-secondary mt-1">Past contests and their archived leaderboards will show up here.</p>
+                </div>
               ))}
-            </div>
-          ) : (
-            <p className="text-gray-500 text-center">No previous contests</p>
-          ))}
 
-        {activeTab === "live" &&
-          (liveContests.length > 0 ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {liveContests.map((contest) => (
-                <AdminContestCard
-                  key={contest.id}
-                  contest={contest}
-                  onLeaderBoardClick={handleLeaderBoardClick}
-                  onLiveEditClick={handleLiveEditClick}
-                  onEndContestClick={handleEndContestClick}
-                  type="live" />
+            {activeTab === "live" &&
+              (liveContests.length > 0 ? (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {liveContests.map((contest) => (
+                    <AdminContestCard
+                      key={contest.id}
+                      contest={contest}
+                      onLeaderBoardClick={handleLeaderBoardClick}
+                      onLiveEditClick={handleLiveEditClick}
+                      onEndContestClick={handleEndContestClick}
+                      type="live"
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-16 bg-bg-secondary border border-border-primary rounded-2xl">
+                  <h3 className="text-lg font-semibold text-text-muted">No live contests at the moment</h3>
+                  <p className="text-sm text-text-secondary mt-1">Scheduled contests will automatically transition to live when their start time arrives.</p>
+                </div>
               ))}
-            </div>
-          ) : (
-            <p className="text-gray-500 text-center">No Live contests</p>
-          ))}
 
-        {activeTab === "upcoming" &&
-          (upcomingContests.length > 0 ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {upcomingContests.map((contest) => (
-                <AdminContestCard key={contest.id}
-                  contest={contest}
-                  onEditClick={() => handleEditClick(contest)} // okay
-                  onDeleteClick={handleDeleteClick}
-                  type="upcoming"
-                // timeLeft={contest.timeLeft}
-                />
+            {activeTab === "upcoming" &&
+              (upcomingContests.length > 0 ? (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {upcomingContests.map((contest) => (
+                    <AdminContestCard
+                      key={contest.id}
+                      contest={contest}
+                      onEditClick={() => handleEditClick(contest)}
+                      onDeleteClick={handleDeleteClick}
+                      type="upcoming"
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-16 bg-bg-secondary border border-border-primary rounded-2xl">
+                  <h3 className="text-lg font-semibold text-text-muted">No upcoming contests scheduled</h3>
+                  <p className="text-sm text-text-secondary mt-1">Click the "+ Create Contest" button above to schedule a new contest.</p>
+                </div>
               ))}
-            </div>
-          ) : (
-            <p className="text-gray-500 text-center">No upcoming contests</p>
-          ))}
+          </>
+        )}
       </div>
     </div>
-
   );
 };
 

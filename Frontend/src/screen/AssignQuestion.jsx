@@ -1,54 +1,68 @@
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
+import { ArrowLeft, UserCheck, Layers } from "lucide-react";
 import AssignQuesToUserView from "../components/AssignQuesToUserView";
 import AssignQuesToBatchesView from "../components/AssignQuesToBatchesView";
 
 const AssignQuestion = () => {
     const location = useLocation();
     const questionID = location.state?.questionID;
-    console.log(questionID);
 
     const [activeTab, setActiveTab] = useState("users");
 
     const tabs = [
-        { id: "users", label: "Users" },
-        { id: "batches", label: "Batches" },
+        { id: "users", label: "Assign to Users", icon: UserCheck },
+        { id: "batches", label: "Assign to Batches", icon: Layers },
     ];
 
     return (
-        <div>
-            {/* Tab Navigation */}
-            <nav className="flex justify-center gap-8 relative mt-2">
-                {tabs.map((tab) => (
-                    <button
-                        key={tab.id}
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`relative py-2 px-4 text-sm font-medium transition-colors duration-300
-              ${activeTab === tab.id
-                                ? "text-blue-600"
-                                : "text-gray-600 hover:text-blue-500"
-                            }`}
+        <div className="min-h-screen bg-bg-primary text-text-primary p-4 lg:p-8">
+            <div className="max-w-7xl mx-auto">
+                {/* Top header navigation */}
+                <div className="flex items-center justify-between mb-6">
+                    <Link
+                        to="/admin"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-primary bg-bg-tertiary text-text-secondary hover:text-text-primary hover:border-brand-primary text-xs font-semibold transition-all"
                     >
-                        {tab.label}
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        <span>Back to Question Bank</span>
+                    </Link>
+                </div>
 
-                        {/* Underline for active tab */}
-                        {activeTab === tab.id && (
-                            <span className="absolute left-0 bottom-0 h-[2px] w-full bg-blue-600 rounded-full transition-all duration-300"></span>
-                        )}
-                    </button>
-                ))}
-            </nav>
+                {/* Tab Navigation */}
+                <div className="flex justify-center mb-6">
+                    <div className="flex bg-bg-secondary p-1 rounded-xl border border-border-primary shadow-sm">
+                        {tabs.map((tab) => {
+                            const Icon = tab.icon;
+                            const isActive = activeTab === tab.id;
+                            return (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className={`flex items-center gap-2 py-2 px-5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                                        isActive
+                                            ? "bg-brand-primary text-white shadow-sm"
+                                            : "text-text-muted hover:text-text-primary"
+                                    }`}
+                                >
+                                    <Icon className="w-4 h-4" />
+                                    <span>{tab.label}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
 
-            {/* Tab Content */}
-            <div className="mt-6 p-4 bg-white shadow-sm rounded-md">
-                {console.log(questionID)}
-                {activeTab === "users" && (
-                    <AssignQuesToUserView questionID={questionID} />
-                )}
+                {/* Tab Content */}
+                <div className="bg-bg-secondary border border-border-primary shadow-sm rounded-2xl p-6">
+                    {activeTab === "users" && (
+                        <AssignQuesToUserView questionID={questionID} />
+                    )}
 
-                {activeTab === "batches" && (
-                    <AssignQuesToBatchesView questionID={questionID}/>
-                )}
+                    {activeTab === "batches" && (
+                        <AssignQuesToBatchesView questionID={questionID} />
+                    )}
+                </div>
             </div>
         </div>
     );

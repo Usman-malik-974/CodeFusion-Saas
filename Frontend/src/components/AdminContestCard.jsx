@@ -1,191 +1,150 @@
-import { useState, useEffect, useCallback } from "react";
-import { Trash2, Edit, Edit2, Edit2Icon, EditIcon } from "lucide-react";
+import { useState, useCallback } from "react";
+import { Trash2, EditIcon } from "lucide-react";
 import React from "react";
 import { MdContentCopy, MdDone, MdLeaderboard } from "react-icons/md";
-import { FaFlagCheckered, FaHourglassEnd } from "react-icons/fa";
+import { Clock } from "lucide-react";
 import { CopyToClipboard } from "react-copy-to-clipboard";
 
-const AdminContestCard = React.memo(({ contest, type, onEditClick, onDeleteClick, onLiveEditClick, onLeaderBoardClick, onEndContestClick }) => {
-  // useEffect(()=>{
-  //    console.log("Admin card re rebderd");
-  // },[contest])
-  // console.log(contest);
+const AdminContestCard = React.memo(({ contest, type, onEditClick, onDeleteClick, onLiveEditClick, onLeaderBoardClick }) => {
   const [copied, setCopied] = useState(false);
 
-
-  // useEffect(()=>{
-  //   console.log("type");
-  // },[type]);
-  // useEffect(()=>{
-  //   console.log("conetts");
-  // },[contest]);
-  // useEffect(()=>{
-  //   console.log("editclick");
-  // },[onEditClick]);
-  // useEffect(()=>{
-  //   console.log("dleetclick");
-  // },[onDeleteClick]);
-  // useEffect(()=>{
-  //   console.log("liveditclick");
-  // },[onLiveEditClick]);
-
-  const copyToClipboard = useCallback((id) => {
-    // const text = `${import.meta.env.VITE_FRONTEND_URL}/test/${id}`; // get clicked element’s text
-    // navigator.clipboard.writeText(text).then(() => {
-    // console.log("Copied:", text);
+  const copyToClipboard = useCallback(() => {
     setCopied(true);
     setTimeout(() => {
       setCopied(false);
-    }, 2000)
-    // });
+    }, 2000);
   }, []);
 
   return (
     <div
-      className="relative bg-gradient-to-b from-white to-blue-50 rounded-2xl p-6 border border-gray-200 shadow-md 
+      className="relative bg-bg-secondary rounded-2xl p-6 border border-border-primary hover:border-brand-border shadow-xs hover:shadow-md 
       flex flex-col items-center text-center cursor-pointer
-      transition-all duration-300 hover:scale-[1.04] hover:shadow-xl hover:border-blue-400"
+      transition-all duration-200 group"
     >
-
-
-
-
-      {/* <div className="flex flex-col"> */}
-
-      <h4 className="text-xl font-bold text-gray-800 tracking-wide text-centers" title="Test Name">
+      {/* Title */}
+      <h4 className="text-lg font-bold text-text-primary tracking-tight group-hover:text-brand-primary transition-colors" title="Contest Name">
         {contest.name}
       </h4>
 
-      {(type == "upcoming" || type == "live") && (
-        <h4 className="text-sm italic text-gray-500  text-center mb-3" title="Test Code">
-          {contest.code}
-        </h4>
+      {(type === "upcoming" || type === "live") && (
+        <span className="text-xs font-mono text-text-muted mt-0.5 mb-3" title="Contest Code">
+          #{contest.code}
+        </span>
       )}
 
-      {(type == "upcoming" || type == "live") && (
-        // <button onClick={(e) => { e.stopPropagation(); copyToClipboard(contest.id) }} className="absolute top-7 right-5 hover:text-blue-500" title="Copy Contest Link">
-        //   {copied ? <MdDone size={22} /> : <MdContentCopy size={22} />}
-        // </button>
+      {/* Copy Link Button */}
+      {(type === "upcoming" || type === "live") && (
         <CopyToClipboard text={`${import.meta.env.VITE_FRONTEND_URL}/test/${contest.link}`} onCopy={copyToClipboard}>
-          <button className="absolute top-7 right-5 hover:text-blue-500" title="Copy Contest Link">
-            {copied ? <MdDone size={22} /> : <MdContentCopy size={22} />}
+          <button 
+            onClick={(e) => e.stopPropagation()}
+            className="absolute top-4 right-4 p-1.5 rounded-lg text-text-muted hover:text-brand-primary hover:bg-bg-hover transition-colors cursor-pointer" 
+            title="Copy Contest Link"
+          >
+            {copied ? <MdDone size={18} className="text-status-success" /> : <MdContentCopy size={18} />}
           </button>
         </CopyToClipboard>
       )}
 
-
       {/* Status Badge */}
-      {type === "previous" && (
-        <span className="text-xs font-semibold px-3 py-1 rounded-full bg-red-100 text-red-600 shadow-sm">
-          🔴 Ended
-        </span>
-      )}
+      <div className="my-2">
+        {type === "previous" && (
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-status-danger-bg text-status-danger border border-status-danger/30">
+            <span className="w-1.5 h-1.5 rounded-full bg-status-danger" /> Ended
+          </span>
+        )}
 
-      {type === "live" && (
-        <span className="text-xs font-semibold px-3 py-1 rounded-full bg-green-100 text-green-600 shadow-sm">
-          🟢 Ends In: {contest.timeLeft || "Loading..."}
-        </span>
-      )}
+        {type === "live" && (
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-status-success-bg text-status-success border border-status-success/30">
+            <span className="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse" /> Ends In: {contest.timeLeft || "Loading..."}
+          </span>
+        )}
 
-      {type === "upcoming" && (
-        <span className="text-xs font-semibold px-3 py-1 rounded-full bg-blue-100 text-blue-600 shadow-sm">
-          ⏳ Starts In: {contest.timeLeft || "Loading..."}
-        </span>
-      )}
-
-      {/* Divider */}
-      <div className="w-full h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent my-2" />
-
-      {/* Duration */}
-      <div className="px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-100 to-blue-200 text-blue-700 shadow-inner">
-        ⏱ Duration: {contest.duration} mins
+        {type === "upcoming" && (
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-status-info-bg text-status-info border border-status-info/30">
+            <span className="w-1.5 h-1.5 rounded-full bg-status-info" /> Starts In: {contest.timeLeft || "Loading..."}
+          </span>
+        )}
       </div>
 
-      {/* </div> */}
-      {/* <div className="flex items-center "> */}
+      {/* Divider */}
+      <div className="w-full h-px bg-border-primary my-3" />
 
-      {type === "previous" && (
-        <div className="flex  items-center gap-2 mt-3">
+      {/* Duration */}
+      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-bg-tertiary text-text-secondary border border-border-primary">
+        <Clock size={13} className="text-brand-primary" />
+        <span>Duration: {contest.duration} mins</span>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="flex items-center gap-2 mt-4 pt-1">
+        {type === "previous" && (
           <button
-            title="LeaderBoard"
-            className="px-2 py-1.5 rounded-xl bg-violet-100 text-violet-600 hover:bg-violet-200 transition cursor-pointer flex items-center gap-1"
-            onClick={() => {
-              // console.log("rerender in card");
-              onLeaderBoardClick(contest.id)
-            }
-            }
-          >
-
-            <MdLeaderboard size={18} />
-            {/* LeaderBoard */}
-          </button>
-        </div>
-      )}
-
-      {type === "live" && (
-        <div className="flex  items-center gap-2 mt-3">
-
-          <button
-            title="Edit"
-            className="px-2 py-1.5 rounded-xl bg-blue-100 text-blue-600 hover:bg-blue-200 transition cursor-pointer flex items-center gap-1"
-            onClick={() => {
-              onLiveEditClick(contest.id)
-              // onLiveTimeUpdated(contest)
+            title="Leaderboard"
+            className="px-3 py-1.5 rounded-lg bg-brand-light text-brand-primary hover:bg-brand-primary hover:text-white border border-brand-border/40 text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-xs"
+            onClick={(e) => {
+              e.stopPropagation();
+              onLeaderBoardClick(contest.id);
             }}
           >
-            <EditIcon size={18} />
-            {/* Edit */}
+            <MdLeaderboard size={16} />
+            <span>Leaderboard</span>
           </button>
-          <button
-            title="LeaderBoard"
-            className="px-2 py-1.5 rounded-xl bg-violet-100 text-violet-600 hover:bg-violet-200 transition cursor-pointer flex items-center gap-1"
-            onClick={() => {
-              // console.log("rerender in card");
-              onLeaderBoardClick(contest.id)
-            }
-            }
-          >
+        )}
 
-            <MdLeaderboard size={18} />
-            {/* LeaderBoard */}
-          </button>
-          {/* <button
-            title="End Contest"
-            className="px-2 py-1.5 rounded-xl bg-red-100 text-red-600 hover:bg-red-200 transition cursor-pointer flex items-center gap-1"
-          // onClick={() => console.log("Edit contest:", contest.id)}
-          >
-            
-            <FaFlagCheckered size={18} />
-            
-          </button> */}
-        </div>
-      )}
+        {type === "live" && (
+          <>
+            <button
+              title="Edit Time"
+              className="px-3 py-1.5 rounded-lg bg-bg-tertiary text-text-secondary hover:bg-bg-hover hover:text-text-primary border border-border-primary text-xs font-semibold transition cursor-pointer flex items-center gap-1 shadow-xs"
+              onClick={(e) => {
+                e.stopPropagation();
+                onLiveEditClick(contest.id);
+              }}
+            >
+              <EditIcon size={14} />
+              <span>Time</span>
+            </button>
+            <button
+              title="Leaderboard"
+              className="px-3 py-1.5 rounded-lg bg-brand-light text-brand-primary hover:bg-brand-primary hover:text-white border border-brand-border/40 text-xs font-semibold transition cursor-pointer flex items-center gap-1 shadow-xs"
+              onClick={(e) => {
+                e.stopPropagation();
+                onLeaderBoardClick(contest.id);
+              }}
+            >
+              <MdLeaderboard size={16} />
+              <span>Leaderboard</span>
+            </button>
+          </>
+        )}
 
-      {type === "upcoming" && (
-        <div className="flex items-center gap-2 mt-3">
-          <button
-            title="Edit"
-            className="p-2 rounded-full bg-blue-100 text-blue-600 hover:bg-blue-200 transition cursor-pointer flex items-center gap-2"
-            onClick={() => onEditClick(contest)}
-          >
-            <EditIcon size={18} />
-            {/* Edit */}
-          </button>
-          <button
-            title="Delete"
-            className="p-2 rounded-full bg-red-100 text-red-600 hover:bg-red-200 transition cursor-pointer flex items-center gap-2"
-            onClick={() => onDeleteClick(contest.id)}
-          >
-            <Trash2 size={18} />
-            {/* Delete */}
-          </button>
-        </div>
-      )}
-      {/* </div> */}
-
-      {/* Decorative 
-      Glow */}
-      <div className="absolute inset-0 rounded-2xl pointer-events-none border border-transparent hover:border-blue-300 transition duration-500"></div>
+        {type === "upcoming" && (
+          <>
+            <button
+              title="Edit Contest"
+              className="px-3 py-1.5 rounded-lg bg-bg-tertiary text-text-secondary hover:bg-bg-hover hover:text-text-primary border border-border-primary text-xs font-semibold transition cursor-pointer flex items-center gap-1 shadow-xs"
+              onClick={(e) => {
+                e.stopPropagation();
+                onEditClick(contest);
+              }}
+            >
+              <EditIcon size={14} />
+              <span>Edit</span>
+            </button>
+            <button
+              title="Delete Contest"
+              className="px-3 py-1.5 rounded-lg bg-status-danger-bg text-status-danger hover:bg-status-danger hover:text-white border border-status-danger/30 text-xs font-semibold transition cursor-pointer flex items-center gap-1 shadow-xs"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDeleteClick(contest.id);
+              }}
+            >
+              <Trash2 size={14} />
+              <span>Delete</span>
+            </button>
+          </>
+        )}
+      </div>
     </div>
   );
 });

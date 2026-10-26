@@ -1,14 +1,17 @@
 import Editor from '@monaco-editor/react';
 import { useEffect, useState } from 'react';
-import { MdDarkMode, MdOutlineDarkMode } from "react-icons/md";
 import { VscRunAll } from "react-icons/vsc";
+import { ArrowLeft, Terminal } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { runCode } from '../shared/networking/api/codeApi/runCode';
 import { ClipLoader } from "react-spinners";
+import { useTheme } from '../theme/ThemeContext';
+import ThemeToggle from '../components/common/ThemeToggle';
 
 const Playground = () => {
+    const { isDark } = useTheme();
     const [language, setLanguage] = useState("c");
     const [code, setCode] = useState();
-    const [theme, setTheme] = useState("light");
     const [stdin, setStdin] = useState("");
     const [output, setOutput] = useState("");
     const [loader, showLoader] = useState(false);
@@ -49,16 +52,10 @@ public class Main {
         }
     }, [language]);
 
-    const isDark = theme === 'dark';
-
     const handleRun = async () => {
         showLoader(true);
         setOutput("");
-        // setTimeout(() => {
-        //     showLoader(false);
-        // }, 5000)
         const res = await runCode(code.trim(), language, stdin.trim());
-        console.log(res);
         showLoader(false)
         if (res.error) {
             setOutput(res.error);
@@ -67,99 +64,124 @@ public class Main {
     }
 
     return (
-        <div className={`w-full h-screen flex overflow-hidden ${isDark ? 'bg-neutral-900 text-gray-100' : 'bg-gray-100 text-gray-900'}`}>
-            {/* Left Editor Panel */}
-            <div className="w-1/2 flex flex-col">
-                <header className="flex items-center justify-between px-4 py-2 border-b border-gray-300 dark:border-gray-700">
+        <div className="w-full h-screen flex flex-col overflow-hidden bg-bg-primary text-text-primary">
+            {/* Top Navigation Bar */}
+            <header className="h-14 px-4 flex items-center justify-between border-b border-border-primary bg-bg-secondary/90 backdrop-blur-md">
+                <div className="flex items-center gap-3">
+                    <Link
+                        to="/"
+                        className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-border-primary bg-bg-tertiary text-text-secondary hover:text-text-primary hover:border-brand-primary transition-all"
+                    >
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        <span>Home</span>
+                    </Link>
+                    <div className="h-4 w-px bg-border-primary" />
+                    <div className="flex items-center gap-2">
+                        <Terminal className="w-4 h-4 text-brand-primary" />
+                        <span className="font-bold text-sm tracking-tight text-text-primary">CodeFusion Playground</span>
+                    </div>
+                </div>
+
+                <div className="flex items-center gap-3">
                     <select
                         onChange={(e) => {
                             setCode("");
                             setLanguage(e.target.value);
                         }}
                         value={language}
-                        className={`rounded px-2 py-1 text-sm border 
-    ${isDark ? 'bg-neutral-900 text-white border-gray-600' : 'bg-white text-black border-gray-400'}`}
+                        className="rounded-lg px-3 py-1.5 text-xs font-semibold border border-border-primary bg-bg-input text-text-primary outline-none focus:ring-1 focus:ring-brand-primary transition-all cursor-pointer"
                     >
                         <option value="c">C</option>
-                        <option value="cpp">CPP</option>
+                        <option value="cpp">C++</option>
                         <option value="java">Java</option>
                         <option value="python">Python</option>
-                        <option value="javascript">Javascript</option>
+                        <option value="javascript">JavaScript</option>
                     </select>
 
-                    <div className='flex items-center gap-2'>
-                        <button
-                            onClick={handleRun} className="bg-blue-500 text-white flex items-center gap-1 px-3 py-1 rounded-md disabled:bg-gray-400"
-                            disabled={loader}
-                        >
-                            {loader
-                                ? <ClipLoader size={24} color="#fff" />
-                                : (
-                                    <>
-                                        <VscRunAll />
-                                        <span>Run</span>
-                                    </>
-                                )
-                            }
-                        </button>
-                        <button
-                            className="flex items-center gap-1 bg-blue-500 text-white px-3 py-1 rounded hover:scale-105 transition-transform"
-                            title={`Switch to ${isDark ? 'Light' : 'Dark'} Mode`}
-                            onClick={() => setTheme(isDark ? 'light' : 'dark')}
-                        >
-                            {isDark ? <MdOutlineDarkMode /> : <MdDarkMode />}
-                            {isDark ? 'Light' : 'Dark'}
-                        </button>
-                    </div>
-                </header>
+                    <button
+                        onClick={handleRun}
+                        disabled={loader}
+                        className="bg-brand-primary hover:bg-brand-secondary disabled:opacity-50 text-white flex items-center gap-1.5 px-4 py-1.5 rounded-lg font-semibold text-xs shadow-sm hover:shadow transition-all cursor-pointer disabled:cursor-not-allowed"
+                    >
+                        {loader ? (
+                            <ClipLoader size={16} color="#ffffff" />
+                        ) : (
+                            <>
+                                <VscRunAll className="w-4 h-4" />
+                                <span>Run Code</span>
+                            </>
+                        )}
+                    </button>
 
-                <div className="flex-1">
-                    <Editor
-                        language={language}
-                        value={code}
-                        onChange={(value) => setCode(value)}
-                        theme={isDark ? 'vs-dark' : 'vs-light'}
-                        options={{
-                            fontSize: 16,
-                            lineNumbers: 'on',
-                            glyphMargin: false,
-                            lineNumbersMinChars: 2,
-                            minimap: { enabled: false },
-                            padding: { top: 8, bottom: 8 },
-                            contextmenu:false,
-                            scrollbar: {
-                                verticalScrollbarSize: 6,
-                                horizontalScrollbarSize: 6,
-                                handleMouseWheel: true,
-                                alwaysConsumeMouseWheel: false,
-                                useShadows: false,
-                            },
-                        }}
-                        height="100%"
-                    />
-
+                    <ThemeToggle />
                 </div>
-            </div>
+            </header>
 
-            {/* Right Output + STDIN Panel */}
-            <div className={`w-1/2 flex flex-col border-l ${isDark ? 'border-neutral-700' : 'border-gray-300'}`}>
-                {/* Output Area */}
-                <div className="flex-1 overflow-auto p-2">
-                    <p className="font-semibold mb-2">Output:</p>
-                    <div className={`p-2 rounded h-[90%] border  ${isDark ? 'bg-vs-dark border-neutral-700' : 'bg-white border-gray-300'} shadow-inner`}>
-                        <pre>{output}</pre>
+            {/* Split Screen Workspace */}
+            <div className="flex-1 flex overflow-hidden">
+                {/* Left Editor Panel */}
+                <div className="w-1/2 flex flex-col border-r border-border-primary bg-bg-primary">
+                    <div className="flex-1">
+                        <Editor
+                            language={language}
+                            value={code}
+                            onChange={(value) => setCode(value)}
+                            theme={isDark ? 'vs-dark' : 'vs-light'}
+                            options={{
+                                fontSize: 14,
+                                lineNumbers: 'on',
+                                glyphMargin: false,
+                                lineNumbersMinChars: 3,
+                                minimap: { enabled: false },
+                                padding: { top: 12, bottom: 12 },
+                                contextmenu: false,
+                                scrollbar: {
+                                    verticalScrollbarSize: 6,
+                                    horizontalScrollbarSize: 6,
+                                    handleMouseWheel: true,
+                                    alwaysConsumeMouseWheel: false,
+                                    useShadows: false,
+                                },
+                            }}
+                            height="100%"
+                        />
                     </div>
                 </div>
 
-                {/* STDIN Input */}
-                <div className={`h-[40%] p-2 border-t ${isDark ? 'border-neutral-700' : 'border-gray-300'}`}>
-                    <p className="font-semibold mb-1">STDIN:</p>
-                    <textarea
-                        className={`w-full h-full p-2 rounded border ${isDark ? 'bg-vs-dark border-neutral-700 text-white' : 'bg-white border-gray-300 text-black'} resize-none`}
-                        placeholder="Enter input here..."
-                        value={stdin}
-                        onChange={(e) => setStdin(e.target.value)}
-                    ></textarea>
+                {/* Right Output + STDIN Panel */}
+                <div className="w-1/2 flex flex-col bg-bg-secondary">
+                    {/* Output Area */}
+                    <div className="flex-1 flex flex-col p-4 overflow-hidden">
+                        <div className="flex items-center justify-between mb-2">
+                            <span className="text-xs font-semibold tracking-wider uppercase text-text-muted">Console Output</span>
+                            {output && (
+                                <button
+                                    onClick={() => setOutput("")}
+                                    className="text-[11px] text-text-muted hover:text-text-primary transition-colors cursor-pointer"
+                                >
+                                    Clear
+                                </button>
+                            )}
+                        </div>
+                        <div className="flex-1 p-3 rounded-lg border border-border-primary bg-bg-input font-mono text-xs overflow-auto text-text-primary shadow-inner">
+                            {output ? (
+                                <pre className="whitespace-pre-wrap">{output}</pre>
+                            ) : (
+                                <span className="text-text-muted italic">Run your code to see output here...</span>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* STDIN Input */}
+                    <div className="h-44 p-4 border-t border-border-primary flex flex-col">
+                        <span className="text-xs font-semibold tracking-wider uppercase text-text-muted mb-2">Standard Input (STDIN)</span>
+                        <textarea
+                            className="flex-1 w-full p-3 rounded-lg border border-border-primary bg-bg-input text-text-primary font-mono text-xs outline-none focus:ring-1 focus:ring-brand-primary resize-none placeholder:text-text-muted transition-all"
+                            placeholder="Enter custom input (passed via standard input)..."
+                            value={stdin}
+                            onChange={(e) => setStdin(e.target.value)}
+                        />
+                    </div>
                 </div>
             </div>
         </div>

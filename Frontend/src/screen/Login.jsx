@@ -5,9 +5,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { BeatLoader } from 'react-spinners';
 import { loginUser } from '../shared/networking/api/userApi/loginUser';
 import { BiSolidShow, BiSolidHide } from "react-icons/bi";
-import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import ForgotPassword from '../components/ForgotPassword';
+import ThemeToggle from '../components/common/ThemeToggle';
 
 const Login = () => {
     const [loader, setLoader] = useState(false);
@@ -17,9 +17,8 @@ const Login = () => {
 
     useEffect(() => {
         const token = localStorage.getItem("token");
-        //api logic to verify if its valid token then redirect acc to role without cred
-        //    navigate("/dashboard") or  navigate("/admin")
-    }, [])
+    }, []);
+
     const validationSchema = Yup.object({
         email: Yup.string().email('Invalid email').required('Email is Required'),
         password: Yup.string().required('Password Required'),
@@ -35,27 +34,22 @@ const Login = () => {
             setLoader(true);
             try {
                 const res = await loginUser(values.email.trim(), values.password.trim());
-                // console.log(res);
                 if (res.user) {
                     const userDetails = res.user;
-                    const token = res.token; // assuming API returns token
+                    const token = res.token;
                     localStorage.setItem("token", token);
                     if (userDetails.role === 'admin') {
                         navigate("/admin");
-                    }
-                    else {
-                        navigate("/dashboard",{
-                            state:{name:userDetails.name},
+                    } else {
+                        navigate("/dashboard", {
+                            state: { name: userDetails.name },
                         });
                     }
-                }
-                else {
-                    // toast.error("Hos");
+                } else {
                     throw new Error(res.error);
                 }
             } catch (error) {
                 toast.error(error.message || "Login failed");
-                // console.error("Login failed", error);
             } finally {
                 setLoader(false);
             }
@@ -64,81 +58,100 @@ const Login = () => {
     });
 
     return (
-        <div className="flex justify-center items-center h-screen bg-gray-50 px-4">
-            {showForgotPasswordForm && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+        <div className="relative min-h-screen flex items-center justify-center bg-bg-primary text-text-primary px-4 py-8">
+            {/* Theme Toggle Top Right */}
+            <div className="absolute top-5 right-6 z-10">
+                <ThemeToggle />
+            </div>
 
-                    <ForgotPassword
-                        onClose={() => setShowForgotPasswordForm(false)}
-                    />
+            {showForgotPasswordForm && (
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4">
+                    <ForgotPassword onClose={() => setShowForgotPasswordForm(false)} />
                 </div>
             )}
-            <div className="shadow-lg bg-white px-8 py-6 rounded-lg w-full max-w-sm">
-                <div className="flex items-center justify-center gap-1 mb-2">
-                    <img className="h-10 w-10" src="./Logo_CodeFusion.png" alt="Logo" />
-                    <h3 className="text-blue-600 text-3xl font-bold">CodeFusion</h3>
-                </div>
-                <h4 className="font-semibold text-center text-gray-700 mb-4 text-lg">Login to your Account</h4>
 
-                <form onSubmit={formik.handleSubmit}>
-                    <div className="mb-4">
-                        <label className="text-blue-500 block mb-1 font-semibold">Email</label>
+            <div className="w-full max-w-md bg-bg-secondary border border-border-primary rounded-2xl shadow-xl p-8 relative">
+                {/* Brand Logo & Title */}
+                <div className="flex flex-col items-center mb-6">
+                    <Link to="/" className="flex items-center gap-2.5 mb-2 hover:opacity-90 transition-opacity">
+                        <img className="h-9 w-9 object-contain" src="/Logo_CodeFusion.png" alt="Logo" />
+                        <span className="text-2xl font-black tracking-tight text-text-primary">
+                            Code<span className="text-brand-primary">Fusion</span>
+                        </span>
+                    </Link>
+                    <p className="text-xs text-text-muted">Sign in to your account to continue</p>
+                </div>
+
+                <form onSubmit={formik.handleSubmit} className="space-y-4">
+                    <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">
+                            Email Address
+                        </label>
                         <input
                             type="email"
                             name="email"
-                            placeholder="Enter your email"
+                            placeholder="name@example.com"
                             value={formik.values.email}
                             onChange={formik.handleChange}
                             onBlur={formik.handleBlur}
-                            className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 bg-neutral-100"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-border-primary bg-bg-input text-text-primary text-sm placeholder:text-text-muted outline-none focus:ring-1 focus:ring-brand-primary transition-all"
                         />
                         {formik.touched.email && formik.errors.email && (
-                            <p className="text-red-400 text-sm mt-1">{formik.errors.email}</p>
+                            <p className="text-status-danger-text text-xs mt-1">{formik.errors.email}</p>
                         )}
                     </div>
 
-                    <div className="mb-4">
-                        <label className="text-blue-500 block mb-1 font-semibold">Password</label>
+                    <div>
+                        <div className="flex items-center justify-between mb-1.5">
+                            <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                                Password
+                            </label>
+                            <button
+                                type="button"
+                                className="text-xs text-brand-primary hover:text-brand-secondary transition-colors cursor-pointer"
+                                onClick={() => setShowForgotPasswordForm(true)}
+                            >
+                                Forgot password?
+                            </button>
+                        </div>
 
                         <div className="relative">
                             <input
                                 type={showPassword ? "text" : "password"}
                                 name="password"
-                                placeholder="Enter your password"
+                                placeholder="••••••••"
                                 value={formik.values.password}
                                 onChange={formik.handleChange}
                                 onBlur={formik.handleBlur}
-                                className="w-full p-2 pr-10 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 bg-neutral-100"
+                                className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-border-primary bg-bg-input text-text-primary text-sm placeholder:text-text-muted outline-none focus:ring-1 focus:ring-brand-primary transition-all"
                             />
-
                             <button
                                 type="button"
                                 onClick={() => setShowPassword((prev) => !prev)}
-                                className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-600"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary transition-colors cursor-pointer"
                             >
-                                {showPassword ? <BiSolidHide size={20} /> : <BiSolidShow size={20} />}
+                                {showPassword ? <BiSolidHide size={18} /> : <BiSolidShow size={18} />}
                             </button>
                         </div>
 
                         {formik.touched.password && formik.errors.password && (
-                            <p className="text-red-400 text-sm mt-1">{formik.errors.password}</p>
+                            <p className="text-status-danger-text text-xs mt-1">{formik.errors.password}</p>
                         )}
                     </div>
 
                     <button
                         type="submit"
                         disabled={loader}
-                        className={`w-full flex justify-center items-center bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 rounded transition duration-200 disabled:py-3 disabled:opacity-70 disabled:cursor-not-allowed`}
-                    >{loader ? <BeatLoader color="#ffffff" size={10} /> : 'Login'}
+                        className="w-full flex justify-center items-center bg-brand-primary hover:bg-brand-secondary text-white font-semibold py-2.5 rounded-xl shadow transition duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed text-sm"
+                    >
+                        {loader ? <BeatLoader color="#ffffff" size={8} /> : 'Sign In'}
                     </button>
                 </form>
 
-                <div className="mt-3 text-right">
-                    <button className="text-blue-500 text-sm hover:underline"
-                        onClick={() => setShowForgotPasswordForm(true)}
-                    >
-                        Forgot Password?
-                    </button>
+                <div className="mt-6 pt-4 border-t border-border-primary text-center">
+                    <Link to="/" className="text-xs text-text-muted hover:text-text-primary transition-colors">
+                        ← Back to Homepage
+                    </Link>
                 </div>
             </div>
         </div>

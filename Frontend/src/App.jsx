@@ -25,8 +25,11 @@ import socket from './shared/soket'
 import ContestFeedback from './screen/ContestFeedback'
 // import LeaderBoard from './components/LeaderBoard'
 import LeaderBoard from './screen/LeaderBoard'
+import { useTheme } from './theme/ThemeContext'
 
 function App() {
+  const { isDark } = useTheme();
+
   useEffect(() => {
     socket.connect(); // Connect manually
 
@@ -45,12 +48,13 @@ function App() {
   return (
     <>
       <BrowserRouter>
-        <div className="min-h-screen bg-gray-100">
+        <div className="min-h-screen bg-bg-primary text-text-primary transition-colors duration-200">
           <ToastContainer
             autoClose={3000}
             closeOnClick
             pauseOnHover
             draggable
+            theme={isDark ? "dark" : "light"}
             className="Toastify__toast-container--centered"
           />
           <Routes>

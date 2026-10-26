@@ -34,7 +34,7 @@ const ManageBatch = () => {
     const [selectedItems, setSelectedItems] = useState([]);
     const [isAssigning, setIsAssigning] = useState(false);
     const [removingId, setRemovingId] = useState(null); // disables remove button
-    const [isLoading, setIsLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const [selectAllCheckbox, setSelectAllCheckbox] = useState(false);
     const [unsolvedModalVisible, setUnsolvedModalVisible] = useState(false);
     const [currentUnsolvedUsers, setCurrentUnsolvedUsers] = useState([]);
@@ -214,32 +214,29 @@ const ManageBatch = () => {
     const getDifficultyBadgeColor = (level) => {
         switch (level) {
             case "Easy":
-                return "bg-green-100 text-green-700";
+                return "bg-status-success-bg text-status-success-text border border-status-success-border";
             case "Medium":
-                return "bg-amber-200 text-yellow-700";
+                return "bg-status-warning-bg text-status-warning-text border border-status-warning-border";
             case "Hard":
-                return "bg-red-100 text-red-700";
+                return "bg-status-danger-bg text-status-danger-text border border-status-danger-border";
             default:
-                return "bg-gray-100 text-gray-700";
+                return "bg-bg-tertiary text-text-secondary border border-border-primary";
         }
     };
 
-
     // for unsolved user on the question tab
     const getRemainingBadgeColor = (unsolved, total) => {
-        if (unsolved === 0) return "bg-green-100 text-green-700";
-        if (unsolved < total / 2) return "bg-yellow-100 text-yellow-700";
-        return "bg-red-100 text-red-700";
+        if (unsolved === 0) return "bg-status-success-bg text-status-success-text border border-status-success-border";
+        if (unsolved < total / 2) return "bg-status-warning-bg text-status-warning-text border border-status-warning-border";
+        return "bg-status-danger-bg text-status-danger-text border border-status-danger-border";
     };
-
 
     //for question solved count on user tab
     const getSolvedBadgeColor = (solved, total) => {
-        if (total === 0) return "bg-gray-100 text-gray-600";
-
-        if (solved === total) return "bg-green-100 text-green-700";
-        if (solved > total / 2) return "bg-blue-100 text-blue-700";
-        return "bg-red-100 text-red-700";
+        if (total === 0) return "bg-bg-tertiary text-text-muted";
+        if (solved === total) return "bg-status-success-bg text-status-success-text border border-status-success-border";
+        if (solved > total / 2) return "bg-brand-primary/15 text-brand-primary border border-brand-primary/30";
+        return "bg-status-danger-bg text-status-danger-text border border-status-danger-border";
     };
 
 
@@ -306,10 +303,10 @@ const ManageBatch = () => {
 
 
     return (
-        <div className="p-6">
+        <div className="p-4 lg:p-8 bg-bg-primary text-text-primary min-h-screen">
 
             {isLoading ?
-                <div className="flex justify-center items-center h-130">
+                <div className="flex justify-center items-center h-96">
                     <HashLoader color="#3B82F6" size={60} />
                 </div>
                 :
@@ -317,20 +314,21 @@ const ManageBatch = () => {
 
                     {/* Header */}
                     <div className="flex justify-between items-center mb-6">
-                        <h3 className="text-2xl font-bold">{batch.name || "Batch Details"}</h3>
+                        <h3 className="text-2xl font-bold tracking-tight text-text-primary">{batch.name || "Batch Details"}</h3>
                     </div>
 
                     {/* Tabs */}
-                    <div className="flex border-b border-gray-300 mb-4">
+                    <div className="flex border-b border-border-primary mb-6">
                         <button
                             onClick={() => {
                                 setActiveTab("users");
                                 setSearchInput("");
                             }}
-                            className={`px-4 py-2 font-medium transition-colors cursor-pointer ${activeTab === "users"
-                                ? "border-b-2 border-blue-500 text-blue-500"
-                                : "text-gray-500 hover:text-blue-500"
-                                }`}
+                            className={`px-5 py-2.5 font-semibold text-xs border-b-2 transition-all cursor-pointer ${
+                                activeTab === "users"
+                                    ? "border-brand-primary text-brand-primary"
+                                    : "border-transparent text-text-muted hover:text-text-primary"
+                            }`}
                         >
                             Users
                         </button>
@@ -339,241 +337,233 @@ const ManageBatch = () => {
                                 setActiveTab("questions");
                                 setSearchInput("");
                             }}
-                            className={`px-4 py-2 font-medium transition-colors cursor-pointer ${activeTab === "questions"
-                                ? "border-b-2 border-blue-500 text-blue-500"
-                                : "text-gray-500 hover:text-blue-500"
-                                }`}
+                            className={`px-5 py-2.5 font-semibold text-xs border-b-2 transition-all cursor-pointer ${
+                                activeTab === "questions"
+                                    ? "border-brand-primary text-brand-primary"
+                                    : "border-transparent text-text-muted hover:text-text-primary"
+                            }`}
                         >
                             Questions
                         </button>
                     </div>
 
                     {/* Search + Buttons */}
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
                         <input
                             type="text"
-                            placeholder={`Search ${activeTab}`}
+                            placeholder={`Search ${activeTab}...`}
                             value={searchInput}
                             onChange={(e) => setSearchInput(e.target.value)}
-                            className="p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400 w-full md:w-1/2"
+                            className="p-2.5 rounded-xl border border-border-primary bg-bg-input text-text-primary text-xs placeholder:text-text-muted outline-none focus:ring-1 focus:ring-brand-primary w-full md:w-1/2"
                         />
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2.5 w-full md:w-auto justify-end">
                             {activeTab === "users" && (
                                 <button
                                     onClick={() => openPopup("users")}
-                                    className="flex items-center gap-2 bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition cursor-pointer"
+                                    className="flex items-center gap-1.5 bg-brand-primary hover:bg-brand-secondary text-white px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer shadow-sm hover:shadow"
                                 >
-                                    <UserPlus size={16} /> Add User
+                                    <UserPlus size={15} /> Add User
                                 </button>
                             )}
                             {activeTab === "questions" && (
                                 <button
                                     onClick={() => openPopup("questions")}
-                                    className="flex items-center gap-2 bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition cursor-pointer"
+                                    className="flex items-center gap-1.5 bg-brand-primary hover:bg-brand-secondary text-white px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer shadow-sm hover:shadow"
                                 >
-                                    <FaQuestionCircle /> Add Question
+                                    <FaQuestionCircle size={15} /> Add Question
                                 </button>
                             )}
                             <button
                                 onClick={handleDeleteBatch}
-                                className="flex items-center gap-2 bg-red-400 text-white px-4 py-2 rounded-md hover:bg-red-500 transition cursor-pointer"
+                                className="flex items-center gap-1.5 border border-status-danger-border bg-status-danger-bg text-status-danger-text px-4 py-2 rounded-xl text-xs font-semibold hover:opacity-90 transition cursor-pointer"
                             >
-                                <FaLayerGroup /> Delete Batch
+                                <FaLayerGroup size={14} /> Delete Batch
                             </button>
                         </div>
                     </div>
 
                     {/* Tables */}
-                    <div className="overflow-x-auto">
-                        {activeTab === "users" && (
-                            <table className="min-w-full border-collapse rounded-xl shadow-md">
-                                <thead className="bg-blue-100 text-left text-sm font-semibold text-blue-600">
-                                    <tr>
-                                        <th className="px-4 py-3 border-b border-blue-200">#</th>
-                                        <th className="px-4 py-3 border-b border-blue-200">Roll No</th>
-                                        <th className="px-4 py-3 border-b border-blue-200">Name</th>
-                                        <th className="px-4 py-3 border-b border-blue-200">Email</th>
-                                        <th className="px-4 py-3 border-b border-blue-200">Course</th>
-                                        <th className="px-4 py-3 border-b border-blue-200">Session</th>
-                                        <th className="px-4 py-3 border-b border-blue-200">Solved Questions</th>
-                                        <th className="px-4 py-3 border-b border-blue-200">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {filteredUsers.length > 0 ? (
-                                        filteredUsers.map((user, idx) => (
-                                            <tr
-                                                key={user.id}
-                                                className="hover:bg-blue-50 transition"
-                                            >
-                                                <td className="px-4 py-3 border-b border-gray-200">{idx + 1}</td>
-                                                <td className="px-4 py-3 border-b border-gray-200">{user.rollno || "NA"}</td>
-                                                <td className="px-4 py-3 border-b border-gray-200">{user.name || "NA"}</td>
-                                                <td className="px-4 py-3 border-b border-gray-200">{user.email || "NA"}</td>
-                                                <td className="px-4 py-3 border-b border-gray-200">{user.course || "NA"}</td>
-                                                <td className="px-4 py-3 border-b border-gray-200">{user.session || "NA"}</td>
-                                                <td className="px-4 py-3 border-b border-gray-200">
-                                                    <div className="flex items-center justify-center">
+                    <div className="bg-bg-secondary border border-border-primary rounded-2xl shadow-sm overflow-hidden">
+                        <div className="overflow-x-auto">
+                            {activeTab === "users" && (
+                                <table className="min-w-full divide-y divide-border-primary text-xs">
+                                    <thead className="bg-bg-tertiary text-left uppercase font-semibold text-text-muted">
+                                        <tr>
+                                            <th className="px-4 py-3">#</th>
+                                            <th className="px-4 py-3">Roll No</th>
+                                            <th className="px-4 py-3">Name</th>
+                                            <th className="px-4 py-3">Email</th>
+                                            <th className="px-4 py-3">Course</th>
+                                            <th className="px-4 py-3">Session</th>
+                                            <th className="px-4 py-3 text-center">Solved</th>
+                                            <th className="px-4 py-3 text-right">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-border-primary bg-bg-secondary text-text-primary">
+                                        {filteredUsers.length > 0 ? (
+                                            filteredUsers.map((user, idx) => (
+                                                <tr
+                                                    key={user.id}
+                                                    className="hover:bg-bg-tertiary/40 transition"
+                                                >
+                                                    <td className="px-4 py-3 font-semibold text-text-muted">{idx + 1}</td>
+                                                    <td className="px-4 py-3 font-mono text-text-secondary">{user.rollno || "NA"}</td>
+                                                    <td className="px-4 py-3 font-semibold text-text-primary">{user.name || "NA"}</td>
+                                                    <td className="px-4 py-3 text-text-secondary">{user.email || "NA"}</td>
+                                                    <td className="px-4 py-3 text-text-secondary">{user.course || "NA"}</td>
+                                                    <td className="px-4 py-3 text-text-secondary">{user.session || "NA"}</td>
+                                                    <td className="px-4 py-3 text-center">
                                                         <span
-                                                            className={`px-3 py-1 rounded-full text-xs font-semibold ${getSolvedBadgeColor(
+                                                            className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getSolvedBadgeColor(
                                                                 user.solvedQuestions,
-                                                                batch.questions.length
+                                                                batch.questions?.length || 0
                                                             )}`}
                                                         >
-                                                            {user.solvedQuestions}/{batch.questions.length}
+                                                            {user.solvedQuestions}/{batch.questions?.length || 0}
                                                         </span>
-                                                    </div>
-                                                </td>
+                                                    </td>
 
-
-                                                <td className="px-4 py-3 border-b border-gray-200">
-                                                    <button
-                                                        onClick={() => removeItem(user.id, "users")}
-                                                        disabled={removingId === user.id}
-                                                        className={`flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-medium transition shadow-sm cursor-pointer ${removingId === user.id
-                                                            ? "bg-red-200 text-red-600 cursor-not-allowed"
-                                                            : "bg-red-100 text-red-600 hover:bg-red-200"}`}
-                                                    >
-                                                        {removingId === user.id ? (
-                                                            <>
-                                                                <Loader2 size={14} className="animate-spin" />
-                                                                Removing...
-                                                            </>
-                                                        ) : (
-                                                            <>
-
-                                                                <Trash2 size={14} />
-                                                                Remove
-                                                            </>
-                                                        )}
-                                                    </button>
-
-                                                </td>
-                                            </tr>
-                                        ))
-                                    ) : (
-                                        <tr>
-                                            <td colSpan="7" className="text-center py-4 text-gray-500">
-                                                No users found.
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        )}
-                        {activeTab === "questions" && (
-                            <table className="min-w-full border-collapse rounded-xl shadow-md">
-                                <thead className="bg-blue-100 text-left text-sm font-semibold text-blue-600">
-                                    <tr>
-                                        <th className="px-4 py-3 border-b border-blue-200">#</th>
-                                        <th className="px-4 py-3 border-b border-blue-200">Title</th>
-                                        <th className="px-4 py-3 border-b border-blue-200">Tags</th>
-                                        <th className="px-4 py-3 border-b border-blue-200">Difficulty</th>
-                                        <th className="px-4 py-3 border-b border-blue-200">Remaining By</th>
-                                        <th className="px-4 py-3 border-b border-blue-200">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {filteredQuestions.length > 0 ? (
-                                        filteredQuestions.map((q, idx) => (
-                                            <tr key={q.id} className="hover:bg-blue-50 transition">
-                                                <td className="px-4 py-3 border-b border-gray-200">{idx + 1}</td>
-                                                <td className="px-4 py-3 border-b border-gray-200">{q.title}</td>
-                                                <td className="px-4 py-3 border-b border-gray-200">
-                                                    {q.tags.map((tag, i) => (
-                                                        <span key={i} className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-sm font-semibold mr-1">
-                                                            {tag}
-                                                        </span>
-                                                    ))}
-                                                </td>
-                                                <td className="px-4 py-3 border-b border-gray-200">
-                                                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getDifficultyBadgeColor(q.difficulty)}`}>
-                                                        {q.difficulty}
-                                                    </span>
-                                                </td>
-                                                <td className="px-4 py-3 border-b border-gray-200">
-                                                    <div className="flex items-center  gap-3">
-                                                        {/* Count Badge */}
-                                                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getRemainingBadgeColor(q.unsolvedCount, batch.users.length)}`}>
-
-                                                            {`${q.unsolvedCount!==undefined ? q.unsolvedCount : batch.users.length}/${batch.users.length}`}
-                                                        </span>
-
-                                                        {/* View Button */}
+                                                    <td className="px-4 py-3 text-right">
                                                         <button
-                                                            title="View unsolved users"
-                                                            onClick={() => {
-                                                                setCurrentUnsolvedUsers(q.unsolvedUsers || []);
-                                                                setCurrentQuestionTitle(q.title || "Question Unsolved Users");
-                                                                setUnsolvedModalVisible(true);
-                                                            }}
-                                                            className="flex items-center justify-center w-8 h-8 rounded-full border border-gray-300 hover:bg-indigo-50 hover:border-indigo-400 transition cursor-pointer"
+                                                            onClick={() => removeItem(user.id, "users")}
+                                                            disabled={removingId === user.id}
+                                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-status-danger-border bg-status-danger-bg text-status-danger-text hover:opacity-80 transition cursor-pointer disabled:opacity-50"
                                                         >
-                                                            <Eye size={16} className="text-indigo-600" />
+                                                            {removingId === user.id ? (
+                                                                <>
+                                                                    <Loader2 size={13} className="animate-spin" />
+                                                                    Removing...
+                                                                </>
+                                                            ) : (
+                                                                <>
+                                                                    <Trash2 size={13} />
+                                                                    Remove
+                                                                </>
+                                                            )}
                                                         </button>
-                                                    </div>
-                                                </td>
-
-                                                <td className="px-4 py-3 border-b border-gray-200">
-                                                    <button
-                                                        onClick={() => removeItem(q.id, "questions")}
-                                                        disabled={removingId === q.id}
-                                                        className={`flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-medium transition shadow-sm cursor-pointer ${removingId === q.id
-                                                            ? "bg-red-200 text-red-600 cursor-not-allowed"
-                                                            : "bg-red-100 text-red-600 hover:bg-red-200"}`}
-                                                    >
-                                                        {removingId === q.id ? (
-                                                            <>
-                                                                <Loader2 size={14} className="animate-spin" />
-                                                                Removing...
-                                                            </>
-                                                        ) : (
-                                                            <>
-
-                                                                <Trash2 size={14} />
-                                                                Remove
-                                                            </>
-                                                        )}
-                                                    </button>
+                                                    </td>
+                                                </tr>
+                                            ))
+                                        ) : (
+                                            <tr>
+                                                <td colSpan="8" className="text-center py-8 text-text-muted">
+                                                    No users found in this batch.
                                                 </td>
                                             </tr>
-                                        ))
-                                    ) : (
+                                        )}
+                                    </tbody>
+                                </table>
+                            )}
+                            {activeTab === "questions" && (
+                                <table className="min-w-full divide-y divide-border-primary text-xs">
+                                    <thead className="bg-bg-tertiary text-left uppercase font-semibold text-text-muted">
                                         <tr>
-                                            <td colSpan="5" className="text-center py-4 text-gray-500">
-                                                No questions found.
-                                            </td>
+                                            <th className="px-4 py-3">#</th>
+                                            <th className="px-4 py-3">Title</th>
+                                            <th className="px-4 py-3">Tags</th>
+                                            <th className="px-4 py-3">Difficulty</th>
+                                            <th className="px-4 py-3">Remaining By</th>
+                                            <th className="px-4 py-3 text-right">Action</th>
                                         </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        )}
+                                    </thead>
+                                    <tbody className="divide-y divide-border-primary bg-bg-secondary text-text-primary">
+                                        {filteredQuestions.length > 0 ? (
+                                            filteredQuestions.map((q, idx) => (
+                                                <tr key={q.id} className="hover:bg-bg-tertiary/40 transition">
+                                                    <td className="px-4 py-3 font-semibold text-text-muted">{idx + 1}</td>
+                                                    <td className="px-4 py-3 font-semibold text-text-primary">{q.title}</td>
+                                                    <td className="px-4 py-3">
+                                                        <div className="flex flex-wrap gap-1">
+                                                            {q.tags?.map((tag, i) => (
+                                                                <span key={i} className="bg-bg-tertiary text-text-secondary border border-border-primary px-2 py-0.5 rounded-full text-[11px] font-medium">
+                                                                    {tag}
+                                                                </span>
+                                                            ))}
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-4 py-3">
+                                                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getDifficultyBadgeColor(q.difficulty)}`}>
+                                                            {q.difficulty}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3">
+                                                        <div className="flex items-center gap-2">
+                                                            <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getRemainingBadgeColor(q.unsolvedCount, batch.users?.length || 0)}`}>
+                                                                {`${q.unsolvedCount !== undefined ? q.unsolvedCount : batch.users?.length || 0}/${batch.users?.length || 0}`}
+                                                            </span>
+
+                                                            <button
+                                                                title="View unsolved users"
+                                                                onClick={() => {
+                                                                    setCurrentUnsolvedUsers(q.unsolvedUsers || []);
+                                                                    setCurrentQuestionTitle(q.title || "Question Unsolved Users");
+                                                                    setUnsolvedModalVisible(true);
+                                                                }}
+                                                                className="flex items-center justify-center w-7 h-7 rounded-lg border border-border-primary bg-bg-tertiary hover:border-brand-primary text-text-muted hover:text-text-primary transition cursor-pointer"
+                                                            >
+                                                                <Eye size={14} />
+                                                            </button>
+                                                        </div>
+                                                    </td>
+
+                                                    <td className="px-4 py-3 text-right">
+                                                        <button
+                                                            onClick={() => removeItem(q.id, "questions")}
+                                                            disabled={removingId === q.id}
+                                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-status-danger-border bg-status-danger-bg text-status-danger-text hover:opacity-80 transition cursor-pointer disabled:opacity-50"
+                                                        >
+                                                            {removingId === q.id ? (
+                                                                <>
+                                                                    <Loader2 size={13} className="animate-spin" />
+                                                                    Removing...
+                                                                </>
+                                                            ) : (
+                                                                <>
+                                                                    <Trash2 size={13} />
+                                                                    Remove
+                                                                </>
+                                                            )}
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            ))
+                                        ) : (
+                                            <tr>
+                                                <td colSpan="6" className="text-center py-8 text-text-muted">
+                                                    No questions found in this batch.
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            )}
+                        </div>
                     </div>
 
                     {/* Popup for adding users/questions */}
                     {popupVisible && (
-                        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-                            <div className="bg-white rounded-lg shadow-lg w-full max-w-4xl p-6">
-                                <h2 className="text-lg font-semibold mb-4">{popupType === "users" ? "Add User" : "Add Question"}</h2>
-                                <div className="flex w-full md:w-2/3 items-center gap-3 mb-2">
+                        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                            <div className="bg-bg-secondary border border-border-primary rounded-2xl shadow-2xl w-full max-w-4xl p-6 flex flex-col max-h-[85vh]">
+                                <h2 className="text-lg font-bold mb-4 text-text-primary">
+                                    {popupType === "users" ? "Add User to Batch" : "Add Question to Batch"}
+                                </h2>
+                                <div className="flex flex-col md:flex-row w-full items-center gap-3 mb-4">
                                     <input
                                         type="text"
                                         placeholder="Search..."
                                         value={popupSearch}
                                         onChange={(e) => setPopupSearch(e.target.value)}
-                                        className="flex-1 p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400"
+                                        className="flex-1 p-2.5 rounded-xl border border-border-primary bg-bg-input text-text-primary text-xs placeholder:text-text-muted outline-none focus:ring-1 focus:ring-brand-primary w-full"
                                     />
 
                                     <div className="flex items-center gap-2">
-                                        <span className="text-sm font-medium text-blue-500">Search By</span>
-
+                                        <span className="text-xs font-semibold text-text-muted">Filter By</span>
                                         <select
-                                            className="p-2.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400 bg-gray-100 text-sm font-medium text-gray-700 hover:bg-gray-200 transition-colors"
+                                            className="p-2.5 border border-border-primary rounded-xl bg-bg-input text-xs font-semibold text-text-primary outline-none focus:ring-1 focus:ring-brand-primary cursor-pointer"
                                             value={popUpsearchBy}
                                             onChange={(e) => setPopupSearchBy(e.target.value)}
                                         >
                                             {popupType === 'users' ? (
-
                                                 <>
                                                     <option value="name">Name</option>
                                                     <option value="rollno">Roll No</option>
@@ -582,161 +572,122 @@ const ManageBatch = () => {
                                                     <option value="session">Session</option>
                                                     <option value="role">Role</option>
                                                 </>
-                                            ) :
+                                            ) : (
                                                 <>
                                                     <option value="title">Title</option>
                                                     <option value="difficulty">Difficulty</option>
                                                     <option value="tags">Tags</option>
-                                                    {/* <option value="email">Email</option>
-                                                    <option value="session">Session</option>
-                                                    <option value="role">Role</option> */}
                                                 </>
-                                            }
-
+                                            )}
                                         </select>
                                     </div>
 
-                                    <label className="flex items-center gap-2 cursor-pointer select-none ml-auto">
+                                    <label className="flex items-center gap-2 cursor-pointer select-none md:ml-auto">
                                         <input
                                             type="checkbox"
                                             id="select"
                                             name="select"
-                                            className="h-4 w-4 accent-blue-500 cursor-pointer"
+                                            className="h-4 w-4 rounded border-border-primary text-brand-primary focus:ring-brand-primary cursor-pointer"
                                             onChange={() => {
                                                 const newValue = !selectAllCheckbox;
                                                 setSelectAllCheckbox(newValue);
-
                                                 if (newValue) {
-                                                    // SELECT ALL
                                                     setSelectedItems(filteredItems.map(item => item.id));
                                                 } else {
-                                                    // UNSELECT ALL
                                                     setSelectedItems([]);
                                                 }
                                             }}
-
-                                            // state for managing checked
                                             checked={selectAllCheckbox}
                                         />
-                                        <span className="text-sm font-medium text-gray-700">{selectAllCheckbox ? "UnSelect All" : "Select All"}</span>
+                                        <span className="text-xs font-semibold text-text-secondary">{selectAllCheckbox ? "Unselect All" : "Select All"}</span>
                                     </label>
                                 </div>
 
-                                <div className="max-h-60 overflow-y-auto">
-                                    <table className="w-full text-sm">
-                                        <thead className="bg-gray-100">
+                                <div className="flex-1 overflow-y-auto border border-border-primary rounded-xl">
+                                    <table className="w-full text-xs divide-y divide-border-primary">
+                                        <thead className="bg-bg-tertiary text-text-muted uppercase font-semibold sticky top-0">
                                             <tr>
                                                 {popupType === "users" ? (
                                                     <>
-                                                        <th className="p-2 text-left">Roll No</th>
-                                                        <th className="p-2 text-left">Name</th>
-                                                        <th className="p-2 text-left">Email</th>
-                                                        <th className="p-2 text-left">Course</th>
-                                                        <th className="p-2 text-left">Action</th>
+                                                        <th className="p-3 text-left">Roll No</th>
+                                                        <th className="p-3 text-left">Name</th>
+                                                        <th className="p-3 text-left">Email</th>
+                                                        <th className="p-3 text-left">Course</th>
+                                                        <th className="p-3 text-right">Action</th>
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <th className="p-2 text-left">Title</th>
-                                                        <th className="p-2 text-left">Tags</th>
-                                                        <th className="p-2 text-left">Difficulty</th>
-                                                        <th className="p-2 text-left">Action</th>
+                                                        <th className="p-3 text-left">Title</th>
+                                                        <th className="p-3 text-left">Tags</th>
+                                                        <th className="p-3 text-left">Difficulty</th>
+                                                        <th className="p-3 text-right">Action</th>
                                                     </>
                                                 )}
                                             </tr>
                                         </thead>
-                                        <tbody>
-                                            {filteredItems
-                                                // (popupType === "users" ? unAssignedUsers : unAssignedQuestions)
-                                                // .filter((item) =>
-                                                //     popupSearch
-                                                //         ? popupType === "users"
-                                                //             ? item.name.toLowerCase().includes(popupSearch.toLowerCase()) ||
-                                                //             item.email.toLowerCase().includes(popupSearch.toLowerCase())
-                                                //             : item.title.toLowerCase().includes(popupSearch.toLowerCase())
-                                                //         : true
-                                                // )
-                                                // .filter(item => {
-                                                //     if (!popupSearch) return true; // no search → return all
-                                                //     const search = popupSearch.toLowerCase();
-
-                                                //     if (popupType === "users") {
-                                                //         if (popUpsearchBy === "name") {
-                                                //             return item.name.toLowerCase().includes(search);
-                                                //         }
-                                                //         else if (popUpsearchBy === "email") {
-                                                //             return item.email.toLowerCase().includes(search);
-                                                //         }
-                                                //         else if (popUpsearchBy === "rollno") {
-                                                //             return item.rollno?.toLowerCase().includes(search);
-                                                //         }
-                                                //         else if (popUpsearchBy === "course") {
-                                                //             return item.course?.toLowerCase().includes(search);
-                                                //         }
-                                                //         else if (popUpsearchBy === "session") {
-                                                //             return item.session?.toLowerCase().includes(search);
-                                                //         }
-                                                //         else if (popUpsearchBy === "role") {
-                                                //             return item.role?.toLowerCase().includes(search);
-                                                //         }
-                                                //     } else {
-                                                //         // popupType === "other" → e.g., posts/papers etc.
-                                                //         if (popupSearchBy === "title") {
-                                                //             return item.title.toLowerCase().includes(search);
-                                                //         }
-                                                //     }
-
-                                                //     return true;
-                                                // })
-
-                                                .map((item) => {
-                                                    const isSelected = selectedItems.includes(item.id);
-                                                    return (
-                                                        <tr key={item.id} className={`hover:bg-blue-50 cursor-pointer ${isSelected ? "bg-blue-100" : ""}`}>
-                                                            {popupType === "users" ? (
-                                                                <>
-                                                                    <td className="p-2">{item.rollno || "NA"}</td>
-                                                                    <td className="p-2">{item.name || "NA"}</td>
-                                                                    <td className="p-2">{item.email || "NA"}</td>
-                                                                    <td className="p-2">{item.course || "NA"}</td>
-                                                                </>
-                                                            ) : (
-                                                                <>
-                                                                    <td className="p-2">{item.title}</td>
-                                                                    <td className="p-2">{item.tags.map((t, i) => (
-                                                                        <span key={i} className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-sm font-semibold mr-1">{t}</span>
-                                                                    ))}</td>
-                                                                    <td className="p-2">
-                                                                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getDifficultyBadgeColor(item.difficulty)}`}>{item.difficulty}</span>
-                                                                    </td>
-                                                                </>
-                                                            )}
-                                                            <td className="p-2">
-                                                                <button
-                                                                    onClick={() => toggleSelection(item.id)}
-                                                                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors duration-200 shadow-sm
-    ${isSelected
-                                                                            ? "bg-red-100 text-red-600 hover:bg-red-200"
-                                                                            : "bg-blue-100 text-blue-600 hover:bg-blue-200"
-                                                                        }`}
-                                                                >
-                                                                    {isSelected ? "Remove" : "Add"}
-                                                                </button>
-                                                            </td>
-                                                        </tr>
-                                                    );
-                                                })}
+                                        <tbody className="divide-y divide-border-primary bg-bg-secondary text-text-primary">
+                                            {filteredItems.map((item) => {
+                                                const isSelected = selectedItems.includes(item.id);
+                                                return (
+                                                    <tr key={item.id} className={`hover:bg-bg-tertiary/40 transition cursor-pointer ${isSelected ? "bg-brand-primary/10" : ""}`}>
+                                                        {popupType === "users" ? (
+                                                            <>
+                                                                <td className="p-3 font-mono text-text-muted">{item.rollno || "NA"}</td>
+                                                                <td className="p-3 font-semibold">{item.name || "NA"}</td>
+                                                                <td className="p-3 text-text-secondary">{item.email || "NA"}</td>
+                                                                <td className="p-3 text-text-secondary">{item.course || "NA"}</td>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <td className="p-3 font-semibold">{item.title}</td>
+                                                                <td className="p-3">
+                                                                    <div className="flex flex-wrap gap-1">
+                                                                        {item.tags?.map((t, i) => (
+                                                                            <span key={i} className="bg-bg-tertiary text-text-secondary border border-border-primary px-2 py-0.5 rounded-full text-[10px]">
+                                                                                {t}
+                                                                            </span>
+                                                                        ))}
+                                                                    </div>
+                                                                </td>
+                                                                <td className="p-3">
+                                                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${getDifficultyBadgeColor(item.difficulty)}`}>
+                                                                        {item.difficulty}
+                                                                    </span>
+                                                                </td>
+                                                            </>
+                                                        )}
+                                                        <td className="p-3 text-right">
+                                                            <button
+                                                                onClick={() => toggleSelection(item.id)}
+                                                                className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                                                                    isSelected
+                                                                        ? "border border-status-danger-border bg-status-danger-bg text-status-danger-text hover:opacity-80"
+                                                                        : "bg-brand-primary hover:bg-brand-secondary text-white"
+                                                                }`}
+                                                            >
+                                                                {isSelected ? "Remove" : "Add"}
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
                                         </tbody>
                                     </table>
                                 </div>
-                                <div className="mt-4 flex justify-end gap-2">
-                                    <button onClick={() => {
-                                        setPopupVisible(false)
-                                        setSelectAllCheckbox(false);
-                                    }} className="px-4 py-2 bg-gray-300 rounded-md hover:bg-gray-400 cursor-pointer">Close</button>
+                                <div className="mt-4 flex justify-end gap-2.5 pt-2">
+                                    <button
+                                        onClick={() => {
+                                            setPopupVisible(false);
+                                            setSelectAllCheckbox(false);
+                                        }}
+                                        className="px-4 py-2 border border-border-primary bg-bg-tertiary text-text-secondary hover:text-text-primary rounded-xl text-xs font-semibold transition cursor-pointer"
+                                    >
+                                        Cancel
+                                    </button>
                                     <button
                                         onClick={assignSelectedItems}
                                         disabled={selectedItems.length === 0 || isAssigning}
-                                        className={`px-4 py-2 rounded-md transition cursor-pointer ${selectedItems.length > 0 && !isAssigning ? "bg-blue-500 text-white hover:bg-blue-600" : "bg-gray-300 text-gray-500 cursor-not-allowed"}`}
+                                        className="px-5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer bg-brand-primary hover:bg-brand-secondary text-white disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow"
                                     >
                                         {isAssigning ? "Assigning..." : "Assign Selected"}
                                     </button>
@@ -744,50 +695,51 @@ const ManageBatch = () => {
                             </div>
                         </div>
                     )}
+
                     {unsolvedModalVisible && (
-                        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 p-4">
-                            <div className="bg-white rounded-lg shadow-lg w-full max-w-4xl max-h-[90vh] flex flex-col p-4 md:p-6">
+                        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                            <div className="bg-bg-secondary border border-border-primary rounded-2xl shadow-2xl w-full max-w-4xl max-h-[85vh] flex flex-col p-6">
                                 <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4 gap-3">
-                                    <h3 className="text-lg md:text-xl font-semibold truncate">{currentQuestionTitle} (Remaining By)</h3>
+                                    <h3 className="text-base font-bold text-text-primary truncate">
+                                        {currentQuestionTitle} <span className="text-xs text-text-muted font-normal">(Unsolved Users)</span>
+                                    </h3>
                                     <div className="flex items-center gap-2">
                                         <button
                                             onClick={downloadUnsolvedCSV}
-                                            className="px-3 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 text-xs md:text-sm whitespace-nowrap"
+                                            className="px-3.5 py-1.5 bg-status-success-bg text-status-success-text border border-status-success-border rounded-xl font-semibold text-xs hover:opacity-90 transition cursor-pointer"
                                         >
                                             Download CSV
                                         </button>
                                         <button
                                             onClick={() => setUnsolvedModalVisible(false)}
-                                            className="px-3 py-2 bg-gray-200 rounded-md hover:bg-gray-300 text-xs md:text-sm whitespace-nowrap"
+                                            className="px-3.5 py-1.5 border border-border-primary bg-bg-tertiary text-text-secondary hover:text-text-primary rounded-xl font-semibold text-xs transition cursor-pointer"
                                         >
                                             Close
                                         </button>
                                     </div>
                                 </div>
 
-                                <div className="overflow-y-auto flex-1">
-                                    <table className="w-full text-xs md:text-sm">
-                                        <thead className="bg-gray-100 sticky top-0">
+                                <div className="overflow-y-auto flex-1 border border-border-primary rounded-xl">
+                                    <table className="w-full text-xs divide-y divide-border-primary">
+                                        <thead className="bg-bg-tertiary text-text-muted uppercase font-semibold sticky top-0">
                                             <tr>
-                                                <th className="p-2 text-left">#</th>
-                                                <th className="p-2 text-left">Roll No</th>
-                                                <th className="p-2 text-left">Name</th>
-                                                {/* <th className="p-2 text-left">Email</th> */}
+                                                <th className="p-3 text-left">#</th>
+                                                <th className="p-3 text-left">Roll No</th>
+                                                <th className="p-3 text-left">Name</th>
                                             </tr>
                                         </thead>
-                                        <tbody>
+                                        <tbody className="divide-y divide-border-primary bg-bg-secondary text-text-primary">
                                             {currentUnsolvedUsers && currentUnsolvedUsers.length > 0 ? (
                                                 currentUnsolvedUsers.map((u, i) => (
-                                                    <tr key={i} className="hover:bg-blue-50 border-b border-gray-200">
-                                                        <td className="p-2">{i + 1}</td>
-                                                        <td className="p-2">{u.rollno || "NA"}</td>
-                                                        <td className="p-2">{u.fullname || u.name || "NA"}</td>
-                                                        {/* <td className="p-2">{u.email || "NA"}</td> */}
+                                                    <tr key={i} className="hover:bg-bg-tertiary/40">
+                                                        <td className="p-3 font-semibold text-text-muted">{i + 1}</td>
+                                                        <td className="p-3 font-mono text-text-secondary">{u.rollno || "NA"}</td>
+                                                        <td className="p-3 font-semibold text-text-primary">{u.fullname || u.name || "NA"}</td>
                                                     </tr>
                                                 ))
                                             ) : (
                                                 <tr>
-                                                    <td colSpan="3" className="p-4 text-center text-gray-500">No unsolved users</td>
+                                                    <td colSpan="3" className="p-8 text-center text-text-muted">No unsolved users</td>
                                                 </tr>
                                             )}
                                         </tbody>

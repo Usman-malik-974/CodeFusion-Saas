@@ -1,0 +1,16 @@
+{
+  "scripts": {
+    "docker:start": "docker compose up -d",
+    "docker:stop": "docker compose down",
+
+    "backend": "npm --prefix backend run dev",
+    "frontend": "npm --prefix frontend run dev",
+
+    "start": "npm run docker:start && concurrently -k -n BACKEND,FRONTEND \"npm run backend\" \"npm run frontend\"",
+
+    "stop": "npm run docker:stop"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

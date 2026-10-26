@@ -18,10 +18,13 @@ import { MdFullscreen } from "react-icons/md";
 import { toast } from 'react-toastify'
 import { useCallback } from "react";
 import useContestActivityTracker from "../hooks/useContestActivityTracker";
+import { useTheme } from "../theme/ThemeContext";
+import ThemeToggle from "../components/common/ThemeToggle";
 
 
 const QuestionView = () => {
     // const { id } = useParams();
+    const { isDark, toggleTheme } = useTheme();
     const location = useLocation();
     const token = localStorage.getItem("token");
     const question = location.state?.questionData;
@@ -37,7 +40,6 @@ int main() {
     return 0;
 }`);
 
-    const [theme, setTheme] = useState("light");
     const [loader, showLoader] = useState(false);
     const [testResults, setTestResults] = useState(null);
     const [errorMessage, setErrorMessage] = useState(null);
@@ -183,18 +185,16 @@ int main() {
         if (contestId) setShowFullScreenPopup(true); // Ask to go fullscreen
     }, [contestId]);
 
-    const isDark = theme === "dark";
-
     const getDifficultyBadgeColor = (level) => {
         switch (level) {
             case "Easy":
-                return "bg-green-100 text-green-700 border border-green-300";
+                return "bg-status-success-bg text-status-success-text border border-status-success-border";
             case "Medium":
-                return "bg-amber-100 text-amber-700 border border-amber-300";
+                return "bg-status-warning-bg text-status-warning-text border border-status-warning-border";
             case "Hard":
-                return "bg-red-100 text-red-700 border border-red-300";
+                return "bg-status-danger-bg text-status-danger-text border border-status-danger-border";
             default:
-                return "bg-gray-100 text-gray-700 border border-gray-300";
+                return "bg-bg-tertiary text-text-secondary border border-border-primary";
         }
     };
 
@@ -309,16 +309,15 @@ int main() {
         // min-h-screen overflow-y-auto ${contestId ? "pt-[50px]" : ""}`}
         //     >
         <div
-            className={`h-screen flex flex-col lg:flex-row gap-4 p-6 relative
-    ${isDark ? "bg-neutral-900 text-gray-100" : "bg-blue-50 text-gray-900"}
-    ${contestId ? "pt-[50px]" : ""}`}
+            className={`h-screen flex flex-col lg:flex-row gap-4 p-4 lg:p-6 relative bg-bg-primary text-text-primary ${
+                contestId ? "pt-[60px]" : ""
+            }`}
         >
 
-
             {showFullScreenPopup && (
-                <div className="fixed inset-0 bg-black bg-opacity-70 flex flex-col items-center justify-center z-50">
-                    <div className="bg-white rounded-xl p-6 flex flex-col items-center gap-4 shadow-2xl max-w-sm text-center">
-                        <p className="text-gray-800 font-semibold text-lg">
+                <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex flex-col items-center justify-center z-50 p-4">
+                    <div className="bg-bg-secondary border border-border-primary rounded-2xl p-6 flex flex-col items-center gap-4 shadow-2xl max-w-sm text-center">
+                        <p className="text-text-primary font-bold text-lg">
                             You need to switch to Full Screen to continue
                         </p>
                         <button
@@ -326,111 +325,81 @@ int main() {
                                 setShowFullScreenPopup(false);
                                 goFullScreen();
                             }}
-                            className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-md font-bold hover:bg-green-700 transition-colors duration-200"
+                            className="flex items-center gap-2 bg-brand-primary hover:bg-brand-secondary text-white px-5 py-2.5 rounded-xl font-semibold shadow transition-all cursor-pointer"
                         >
-                            <MdFullscreen /> Full Screen
+                            <MdFullscreen className="w-5 h-5" /> Full Screen
                         </button>
                     </div>
                 </div>
             )}
 
-            {/* <div className="flex flex-col items-center justify-center"> */}
             {contestId && (
-                <>
-
-                    <ContestTimer id={contestId} />
-                </>
-
-
+                <ContestTimer id={contestId} />
             )}
 
-
-
-            {/* </div> */}
             {/* Left Question Panel */}
             <div
-                className={`w-full lg:w-1/2 shadow-lg rounded-xl p-6 border transition-colors duration-300 no-scrollbar
-        ${isDark ? "bg-neutral-800 border-neutral-700" : "bg-white border-blue-200 "}`}
-                style={{ overflowY: "auto" }} // scroll only this if content overflows
+                className="w-full lg:w-1/2 shadow-lg rounded-2xl p-4 lg:p-6 border border-border-primary bg-bg-secondary text-text-primary transition-colors duration-300 no-scrollbar flex flex-col overflow-y-auto"
             >
 
                 {!contestId && (
-                    <div className="flex">
+                    <div className="flex border-b border-border-primary mb-4">
                         <button
-                            className={`flex-1 p-3 text-center rounded-t-2xl  ${activeTab === "question"
-                                ? isDark
-                                    ? "bg-neutral-700"
-                                    : "bg-blue-100"
-                                : ""
-                                }`}
+                            className={`flex-1 py-2.5 text-center font-semibold text-xs border-b-2 transition-all cursor-pointer ${
+                                activeTab === "question"
+                                    ? "border-brand-primary text-brand-primary bg-bg-tertiary/40"
+                                    : "border-transparent text-text-muted hover:text-text-primary"
+                            }`}
                             onClick={() => setActiveTab("question")}
                         >
                             Question
                         </button>
 
                         <button
-                            className={`flex-1 p-3 text-center rounded-t-2xl ${activeTab === "submissions"
-                                ? isDark
-                                    ? "bg-neutral-700"
-                                    : "bg-blue-100"
-                                : ""
-                                }`}
+                            className={`flex-1 py-2.5 text-center font-semibold text-xs border-b-2 transition-all cursor-pointer ${
+                                activeTab === "submissions"
+                                    ? "border-brand-primary text-brand-primary bg-bg-tertiary/40"
+                                    : "border-transparent text-text-muted hover:text-text-primary"
+                            }`}
                             onClick={() => {
                                 LoadSubmissionData();
                                 setActiveTab("submissions")
-                            }
-                            }
+                            }}
                         >
                             Submissions
                         </button>
                     </div>
                 )}
 
-
-
-
                 {activeTab === "question" ? (
-                    <div className='p-6'>
+                    <div className="space-y-4">
                         {/* Question Title */}
-                        <div className="flex items-center justify-between gap-3 mb-3">
-
-                            <h3
-                                className={`font-bold text-3xl ${isDark ? "text-blue-400" : "text-blue-500"} flex items-center gap-2`}
-                            >
+                        <div className="flex items-center justify-between gap-3">
+                            <h3 className="font-bold text-2xl text-text-primary flex items-center gap-2">
                                 {question?.title || "Untitled Question"}
-                                {question.done && (
-                                    <SiTicktick className="text-green-500" />
+                                {question?.done && (
+                                    <SiTicktick className="text-status-success-text" />
                                 )}
                             </h3>
                             {contestId && (
                                 <button
                                     onClick={() => navigate("/test/questions", { state: { id: contestId } })}
-                                    className={`flex items-center gap-2 px-1.5 py-1 rounded-lg font-medium shadow-sm transition-colors duration-300
-        ${isDark
-                                            ? "bg-neutral-700 hover:bg-neutral-600 text-gray-100 border border-neutral-600"
-                                            : "bg-white hover:bg-blue-100 text-blue-500 border border-blue-300"
-                                        }`}
+                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold text-xs border border-border-primary bg-bg-tertiary text-text-secondary hover:text-text-primary hover:border-brand-primary transition-all cursor-pointer"
                                 >
-                                    ←Back
+                                    ← Back
                                 </button>
-
                             )}
                         </div>
 
                         {/* Difficulty & Tags */}
-                        <div className="flex items-center gap-3 mb-4">
-                            <span
-                                className={`px-3 py-1 rounded-full text-sm font-medium ${getDifficultyBadgeColor(question?.difficulty)}`}
-                            >
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getDifficultyBadgeColor(question?.difficulty)}`}>
                                 {question?.difficulty || "Unknown"}
                             </span>
                             {question?.tags?.map((tag, idx) => (
                                 <span
                                     key={idx}
-                                    className={`px-3 py-1 rounded-full text-sm font-medium border transition-colors duration-300 ${isDark
-                                        ? "bg-neutral-700 text-blue-300 border-neutral-600"
-                                        : "bg-blue-100 text-blue-800 border-blue-200"
-                                        }`}
+                                    className="px-3 py-1 rounded-full text-xs font-medium border border-border-primary bg-bg-tertiary text-text-secondary"
                                 >
                                     {tag}
                                 </span>
@@ -438,168 +407,101 @@ int main() {
                         </div>
 
                         {/* Problem Sections */}
-                        <div className="space-y-4">
-                            {/* Problem Statement */}
+                        <div className="space-y-4 pt-2">
                             <div>
-                                <h3
-                                    className={`font-semibold ${isDark ? "text-blue-400" : "text-blue-500"}`}
-                                >
-                                    Problem Statement:
-                                </h3>
-                                <pre
-                                    className={`whitespace-pre-wrap p-3 rounded-lg border transition-colors duration-300 ${isDark
-                                        ? "bg-neutral-700 border-neutral-600 text-white"
-                                        : "bg-blue-50 border-blue-100 text-gray-800"
-                                        }`}
-                                >
+                                <h4 className="font-bold text-xs uppercase tracking-wider text-text-muted mb-1.5">Problem Statement</h4>
+                                <pre className="whitespace-pre-wrap p-3.5 rounded-xl border border-border-primary bg-bg-input text-text-primary font-sans text-xs leading-relaxed">
                                     {question?.statement}
                                 </pre>
                             </div>
 
-                            {/* Input Format */}
                             <div>
-                                <h3
-                                    className={`font-semibold ${isDark ? "text-blue-400" : "text-blue-500"}`}
-                                >
-                                    Input Format:
-                                </h3>
-                                <pre
-                                    className={`whitespace-pre-wrap p-3 rounded-lg border transition-colors duration-300 ${isDark
-                                        ? "bg-neutral-700 border-neutral-600 text-white"
-                                        : "bg-blue-50 border-blue-100 text-gray-800"
-                                        }`}
-                                >
+                                <h4 className="font-bold text-xs uppercase tracking-wider text-text-muted mb-1.5">Input Format</h4>
+                                <pre className="whitespace-pre-wrap p-3.5 rounded-xl border border-border-primary bg-bg-input text-text-primary font-sans text-xs leading-relaxed">
                                     {question?.inputFormat}
                                 </pre>
                             </div>
 
-                            {/* Output Format */}
                             <div>
-                                <h3
-                                    className={`font-semibold ${isDark ? "text-blue-400" : "text-blue-500"}`}
-                                >
-                                    Output Format:
-                                </h3>
-                                <pre
-                                    className={`whitespace-pre-wrap p-3 rounded-lg border transition-colors duration-300 ${isDark
-                                        ? "bg-neutral-700 border-neutral-600 text-white"
-                                        : "bg-blue-50 border-blue-100 text-gray-800"
-                                        }`}
-                                >
+                                <h4 className="font-bold text-xs uppercase tracking-wider text-text-muted mb-1.5">Output Format</h4>
+                                <pre className="whitespace-pre-wrap p-3.5 rounded-xl border border-border-primary bg-bg-input text-text-primary font-sans text-xs leading-relaxed">
                                     {question?.outputFormat}
                                 </pre>
                             </div>
 
-                            {/* Sample Input */}
                             <div>
-                                <h3
-                                    className={`font-semibold ${isDark ? "text-blue-400" : "text-blue-500"}`}
-                                >
-                                    Sample Input:
-                                </h3>
-                                <pre
-                                    className={`p-3 rounded-lg font-mono ${isDark ? "bg-gray-800 text-white" : "bg-gray-100 text-gray-800"
-                                        }`}
-                                >
+                                <h4 className="font-bold text-xs uppercase tracking-wider text-text-muted mb-1.5">Sample Input</h4>
+                                <pre className="p-3 rounded-xl border border-border-primary bg-bg-input font-mono text-xs text-text-primary">
                                     {question?.sampleInput}
                                 </pre>
                             </div>
 
-                            {/* Sample Output */}
                             <div>
-                                <h3
-                                    className={`font-semibold ${isDark ? "text-blue-400" : "text-blue-500"}`}
-                                >
-                                    Sample Output:
-                                </h3>
-                                <pre
-                                    className={`p-3 rounded-lg font-mono ${isDark ? "bg-gray-800 text-white" : "bg-gray-100 text-gray-800"
-                                        }`}
-                                >
+                                <h4 className="font-bold text-xs uppercase tracking-wider text-text-muted mb-1.5">Sample Output</h4>
+                                <pre className="p-3 rounded-xl border border-border-primary bg-bg-input font-mono text-xs text-text-primary">
                                     {question?.sampleOutput}
                                 </pre>
                             </div>
                         </div>
                     </div>
                 ) : (
-                    <div className="p-6">
+                    <div>
                         {/* Submissions Table */}
-                        <table
-                            className={`min-w-full border-collapse rounded-xl overflow-hidden shadow-md ${isDark ? "bg-neutral-800 text-white" : "bg-white text-gray-800"
-                                }`}
-                        >
-                            <thead
-                                className={`text-left text-sm font-semibold ${isDark ? "bg-neutral-700 text-blue-300" : "bg-blue-100 text-blue-600"
-                                    }`}
-                            >
-                                <tr>
-                                    <th className="px-4 py-3 border-b border-blue-200">Language</th>
-                                    <th className="px-4 py-3 border-b border-blue-200">Time</th>
-                                    <th className="px-4 py-3 border-b border-blue-200">Passed</th>
-                                    <th className="px-4 py-3 border-b border-blue-200">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {submissions.map((sub, idx) => {
-                                    const allPassed = sub.passed === sub.total;
-                                    return (
-                                        <tr
-                                            key={idx}
-                                            className={`hover:bg-blue-50 transition ${isDark ? "even:bg-neutral-700 hover:bg-neutral-600" : "even:bg-gray-50"
-                                                }`}
-                                        >
-                                            <td className="px-4 py-3 border-b border-gray-200">{sub.language}</td>
-                                            <td className="px-4 py-3 border-b border-gray-200">
-                                                {new Date(sub.submittedAt).toLocaleString()}
-                                            </td>
-                                            <td
-                                                className={`border p-2 text-center font-bold ${allPassed ? "text-green-600" : "text-red-600"
-                                                    }`}
-                                            >
-                                                {sub.passed}/{sub.total}
-                                            </td>
-                                            <td className="px-4 py-3 border-b border-gray-200">
-                                                <button
-                                                    className="bg-blue-500 text-white px-2 py-1 rounded"
-                                                    onClick={() => setViewingCode(sub.code)}
-                                                >
-                                                    View Code
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
+                        <div className="overflow-x-auto rounded-xl border border-border-primary">
+                            <table className="min-w-full divide-y divide-border-primary text-xs">
+                                <thead className="bg-bg-tertiary text-left uppercase font-semibold text-text-muted">
+                                    <tr>
+                                        <th className="px-4 py-3">Language</th>
+                                        <th className="px-4 py-3">Time</th>
+                                        <th className="px-4 py-3 text-center">Passed</th>
+                                        <th className="px-4 py-3 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border-primary bg-bg-secondary text-text-primary">
+                                    {submissions.map((sub, idx) => {
+                                        const allPassed = sub.passed === sub.total;
+                                        return (
+                                            <tr key={idx} className="hover:bg-bg-tertiary/40 transition">
+                                                <td className="px-4 py-3 font-semibold uppercase">{sub.language}</td>
+                                                <td className="px-4 py-3 text-text-muted">
+                                                    {new Date(sub.submittedAt).toLocaleString()}
+                                                </td>
+                                                <td className="px-4 py-3 text-center">
+                                                    <span className={`inline-block px-2 py-0.5 rounded text-xs font-bold ${
+                                                        allPassed ? "bg-status-success-bg text-status-success-text" : "bg-status-danger-bg text-status-danger-text"
+                                                    }`}>
+                                                        {sub.passed}/{sub.total}
+                                                    </span>
+                                                </td>
+                                                <td className="px-4 py-3 text-right">
+                                                    <button
+                                                        className="bg-brand-primary hover:bg-brand-secondary text-white px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer"
+                                                        onClick={() => setViewingCode(sub.code)}
+                                                    >
+                                                        View Code
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
 
                         {/* View Code Sidebar */}
                         {viewingCode && (
-                            <div
-                                className={`absolute top-0 left-0 h-full w-1/2 z-50 flex flex-col border-r ${isDark
-                                    ? "bg-neutral-900 border-neutral-700"
-                                    : "bg-white border-gray-300"
-                                    }`}
-                            >
-                                <div
-                                    className={`flex justify-between items-center p-4 border-b ${isDark
-                                        ? "bg-neutral-800 border-neutral-700 text-white"
-                                        : "bg-gray-100 border-gray-300 text-gray-800"
-                                        }`}
-                                >
-                                    <h2 className="text-lg font-bold">Submitted Code</h2>
+                            <div className="absolute top-0 left-0 h-full w-full lg:w-1/2 z-50 flex flex-col border-r border-border-primary bg-bg-secondary text-text-primary shadow-2xl">
+                                <div className="flex justify-between items-center p-4 border-b border-border-primary bg-bg-tertiary">
+                                    <h2 className="text-sm font-bold text-text-primary">Submitted Code</h2>
                                     <button
-                                        className={`text-2xl font-bold hover:text-red-400 ${isDark ? "text-white" : "text-gray-800"
-                                            }`}
+                                        className="text-lg font-bold text-text-muted hover:text-status-danger-text transition-colors cursor-pointer"
                                         onClick={() => setViewingCode(null)}
                                     >
                                         ✕
                                     </button>
                                 </div>
-                                <div className="flex-1 overflow-auto p-6">
-                                    <pre
-                                        className={`whitespace-pre-wrap font-mono ${isDark ? "text-white" : "text-gray-800"
-                                            }`}
-                                    >
+                                <div className="flex-1 overflow-auto p-4 bg-bg-input">
+                                    <pre className="whitespace-pre-wrap font-mono text-xs text-text-primary">
                                         {viewingCode}
                                     </pre>
                                 </div>
@@ -608,58 +510,40 @@ int main() {
                     </div>
                 )}
 
-
-
             </div>
 
             {/* Right Editor Panel */}
-            <div
-                className={`w-full lg:flex-1 shadow-lg rounded-xl border overflow-hidden flex flex-col transition-colors duration-300 
-        ${isDark ? "bg-neutral-800 border-neutral-700" : "bg-white border-blue-200"}`}
-            >
+            <div className="w-full lg:flex-1 shadow-lg rounded-2xl border border-border-primary bg-bg-secondary overflow-hidden flex flex-col transition-colors duration-300">
                 {/* Toolbar */}
-                <div
-                    className={`flex items-center justify-between px-4 py-2 border-b transition-colors duration-300 
-          ${isDark ? "border-neutral-700" : "border-gray-300"}`}
-                >
+                <div className="flex items-center justify-between px-4 py-2 border-b border-border-primary bg-bg-tertiary/50">
                     <select
                         onChange={(e) => handleLanguageChange(e.target.value)}
                         value={language}
-                        className={`rounded px-2 py-1 text-sm border ${isDark
-                            ? "bg-neutral-900 text-white border-gray-600"
-                            : "bg-white text-black border-gray-400"
-                            }`}
+                        className="rounded-lg px-3 py-1.5 text-xs font-semibold border border-border-primary bg-bg-input text-text-primary outline-none focus:ring-1 focus:ring-brand-primary transition-all cursor-pointer"
                     >
                         <option value="c">C</option>
-                        <option value="cpp">CPP</option>
+                        <option value="cpp">C++</option>
                         <option value="java">Java</option>
                         <option value="python">Python</option>
-                        <option value="javascript">Javascript</option>
+                        <option value="javascript">JavaScript</option>
                     </select>
 
                     <div className="flex items-center gap-2">
                         <button
                             onClick={handleRun}
-                            className="bg-blue-500 text-white flex items-center gap-1 px-3 py-1 rounded-md disabled:bg-gray-400"
+                            className="bg-brand-primary hover:bg-brand-secondary disabled:opacity-50 text-white flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold shadow-sm hover:shadow transition-all cursor-pointer disabled:cursor-not-allowed"
                             disabled={loader}
                         >
                             {loader ? (
-                                <ClipLoader size={24} color="#fff" />
+                                <ClipLoader size={16} color="#ffffff" />
                             ) : (
                                 <>
-                                    <VscRunAll />
+                                    <VscRunAll className="w-4 h-4" />
                                     <span>Run</span>
                                 </>
                             )}
                         </button>
-                        <button
-                            className="flex items-center gap-1 bg-blue-500 text-white px-3 py-1 rounded hover:scale-105 transition-transform"
-                            title={`Switch to ${isDark ? "Light" : "Dark"} Mode`}
-                            onClick={() => setTheme(isDark ? "light" : "dark")}
-                        >
-                            {isDark ? <MdOutlineDarkMode /> : <MdDarkMode />}
-                            {isDark ? "Light" : "Dark"}
-                        </button>
+                        <ThemeToggle />
                     </div>
                 </div>
 

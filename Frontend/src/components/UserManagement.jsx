@@ -24,12 +24,12 @@ const UserManagement = () => {
   const [showPopUp, setShowPopUp] = useState(false);
   const [showFormat, setShowFormat] = useState(false);
   const [selectedUser, setSelectedUser] = useState({ index: null, id: null });
-  const [isLoading, setIsLoading] = useState(false);
+  const usersList = useSelector((state) => state.users.usersList);
+  const [isLoading, setIsLoading] = useState(usersList.length === 0);
   const [searchInput, setSearchInput] = useState("");
   const [searchBy, setSearchBy] = useState("name");
   const inputref = useRef(null);
   const dispatch = useDispatch();
-  const usersList = useSelector((state) => state.users.usersList);
   const navigate = useNavigate();
 
   const handleSearchChange = useCallback(
@@ -287,327 +287,323 @@ const UserManagement = () => {
   };
 
   return (
-    <div className="p-4 relative">
-      <h3 className="text-3xl text-blue-500 font-semibold text-center mb-6">
-        User Management
-      </h3>
+    <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 relative">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-text-primary tracking-tight">
+            User Management
+          </h2>
+          <p className="text-sm text-text-secondary mt-0.5">
+            Manage students, instructors, batch assignments, and bulk imports
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2.5 items-center">
+          <button
+            title="Excel Format Instructions"
+            onClick={() => setShowFormat(true)}
+            className="flex items-center gap-1.5 bg-status-warning-bg text-status-warning border border-status-warning/40 hover:bg-status-warning hover:text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer shadow-xs"
+          >
+            <AlertTriangle size={15} />
+            <span>Format Info</span>
+          </button>
+
+          <button
+            className="flex items-center gap-1.5 bg-status-success-bg text-status-success border border-status-success/40 hover:bg-status-success hover:text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer shadow-xs"
+            onClick={() => inputref.current && inputref.current.click()}
+          >
+            <Upload size={15} />
+            <span>Import Excel</span>
+          </button>
+
+          <button
+            className="flex items-center gap-1.5 bg-brand-primary hover:bg-brand-hover text-white px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer shadow-xs hover:shadow"
+            onClick={() => setShowForm(true)}
+          >
+            <UserPlus size={15} />
+            <span>Add User</span>
+          </button>
+        </div>
+      </div>
+
       {isLoading && (
         <div className="flex items-center justify-center h-64">
           <HashLoader color="#3B82F6" size={60} />
         </div>
       )}
+
       {!isLoading && (
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex w-full md:w-1/2 items-center gap-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
+          <div className="relative flex-1">
             <input
               type="text"
-              placeholder="Search user"
+              placeholder={`Search users by ${searchBy}...`}
               onChange={(e) => {
                 let value = e.target.value;
                 setSearchInput(value);
                 handleSearchChange(value);
               }}
-              className="p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400  bg-gray-100 w-full"
+              className="w-full px-4 py-2 bg-bg-secondary text-text-primary placeholder:text-text-muted border border-border-primary rounded-xl text-sm focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 shadow-xs"
               value={searchInput}
             />
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-sm font-medium text-blue-500">
-                Search By
-              </span>
-              <select
-                className="p-2.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400 bg-gray-100 text-sm font-medium text-gray-700 hover:bg-gray-200 transition-colors"
-                value={searchBy}
-                onChange={(e) => {
-                  console.log(e.target.value);
-                  setSearchBy(e.target.value);
-                }}
-              >
-                <option value="name">Name</option>
-                <option value="rollno">Roll No</option>
-                <option value="course">Course</option>
-                <option value="email">Email</option>
-                <option value="session">Session</option>
-                <option value="role">Role</option>
-              </select>
-            </div>
           </div>
-          <div className="flex gap-2 items-center">
-            <button
-              title="Excel Format"
-              onClick={() => setShowFormat(true)}
-              className="flex items-center gap-2 
-             bg-yellow-400  
-             px-4 py-2 rounded-md shadow text-sm
-             hover:bg-yellow-500 transition
-             cursor-pointer"
-            >
-              <AlertTriangle size={20} />
-              Excel Format
-            </button>
 
-            <button
-              className="flex items-center gap-2 bg-green-600 text-white text-sm px-4 py-2 rounded-md shadow hover:bg-green-700 transition cursor-pointer"
-              onClick={() => inputref.current && inputref.current.click()}
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-text-secondary whitespace-nowrap">
+              Search by:
+            </span>
+            <select
+              className="px-3 py-2 bg-bg-secondary text-text-primary border border-border-primary rounded-xl text-sm font-medium focus:outline-none focus:border-brand-primary shadow-xs"
+              value={searchBy}
+              onChange={(e) => setSearchBy(e.target.value)}
             >
-              <Upload size={16} />
-              Upload Excel
-            </button>
-
-            <button
-              className="flex items-center gap-2 bg-blue-500 text-white text-sm px-4 py-2 rounded-md shadow hover:bg-blue-600 transition cursor-pointer"
-              onClick={() => setShowForm(true)}
-            >
-              <UserPlus size={16} />
-              Add User
-            </button>
+              <option value="name">Name</option>
+              <option value="rollno">Roll No</option>
+              <option value="course">Course</option>
+              <option value="email">Email</option>
+              <option value="session">Session</option>
+              <option value="role">Role</option>
+            </select>
           </div>
         </div>
       )}
 
       {isLoading ? null : users.length > 0 ? (
-        <div className="overflow-x-auto">
-          <table className="min-w-full border-collapse rounded-xl overflow-hidden shadow-md">
-            <thead className="bg-blue-100 text-left text-sm font-semibold text-blue-600">
-              <tr>
-                <th className="px-4 py-3 border-b border-blue-200">#</th>
-                <th className="px-4 py-3 border-b border-blue-200">
-                  Roll Number
-                </th>
-                <th className="px-4 py-3 border-b border-blue-200">Name</th>
-                <th className="px-4 py-3 border-b border-blue-200">Email</th>
-                <th className="px-4 py-3 border-b border-blue-200">Course</th>
-                <th className="px-4 py-3 border-b border-blue-200">Session</th>
-                <th className="px-4 py-3 border-b border-blue-200">Role</th>
-                <th className="px-4 py-3 border-b border-blue-200">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="text-sm text-gray-700">
-              {users.map((user, index) => (
-                <tr
-                  key={index}
-                  className="even:bg-gray-50 hover:bg-blue-50 transition"
-                >
-                  <td className="px-4 py-3 border-b border-gray-200 font-semibold">
-                    {index + 1}
-                  </td>
-
-                  <td className="px-4 py-3 border-b border-gray-200 font-semibold">
-                    {editIndex === index ? (
-                      editedUser.role === "admin" ? (
-                        user.rollno || "NA"
-                      ) : (
-                        <input
-                          type="number"
-                          name="rollno"
-                          value={editedUser.rollno || ""}
-                          onChange={handleInputChange}
-                          className="border px-2 py-1 rounded w-full"
-                        />
-                      )
-                    ) : (
-                      user.rollno || "NA"
-                    )}
-                  </td>
-
-                  <td className="px-4 py-3 border-b border-gray-200 font-semibold">
-                    {editIndex === index ? (
-                      <input
-                        name="name"
-                        value={editedUser.name}
-                        onChange={handleInputChange}
-                        className="border px-2 py-1 rounded w-full"
-                      />
-                    ) : (
-                      user.name
-                    )}
-                  </td>
-
-                  <td className="px-4 py-3 border-b border-gray-200 font-semibold">
-                    {user.email}
-                  </td>
-
-                  <td className="px-4 py-3 border-b border-gray-200 capitalize font-semibold">
-                    {editIndex === index ? (
-                      editedUser.role === "admin" ? (
-                        user.course || "NA"
-                      ) : (
-                        <select
-                          name="course"
-                          value={editedUser.course || ""}
-                          onChange={handleInputChange}
-                          className="border px-2 py-1 rounded w-full"
-                        >
-                          <option value="" disabled>
-                            Select course
-                          </option>
-                          <option value="BCA">BCA</option>
-                          <option value="MCA">MCA</option>
-                        </select>
-                      )
-                    ) : (
-                      user.course || "NA"
-                    )}
-                  </td>
-
-                  <td className="px-4 py-3 border-b border-gray-200 font-semibold">
-                    {editIndex === index ? (
-                      editedUser.role === "admin" ? (
-                        user.session || "NA"
-                      ) : (
-                        <input
-                          type="text"
-                          name="session"
-                          placeholder="2021-2024"
-                          value={editedUser.session || ""}
-                          onChange={handleInputChange}
-                          className="border px-2 py-1 rounded w-full"
-                        />
-                      )
-                    ) : (
-                      user.session || "NA"
-                    )}
-                  </td>
-
-                  <td className="px-4 py-3 border-b border-gray-200 capitalize font-semibold">
-                    {editIndex === index ? (
-                      <select
-                        name="role"
-                        value={editedUser.role}
-                        onChange={handleInputChange}
-                        className="border px-2 py-1 rounded w-full"
-                      >
-                        <option value="user">User</option>
-                        <option value="admin">Admin</option>
-                      </select>
-                    ) : (
-                      user.role
-                    )}
-                  </td>
-
-
-
-                  <td className="px-2 py-3 border-b border-gray-200">
-                    <div className="flex gap-2 min-w-[130px]">
-                      {editIndex === index ? (
-                        <>
-                          {/* Save Button */}
-                          <button
-                            onClick={handleSaveClick}
-                            className="flex items-center gap-1 bg-green-500 text-white px-3 py-2 font-medium rounded-lg text-xs 
-                     hover:bg-green-600 transition shadow-sm"
-                          >
-                            <Save size={14} />
-                            Save
-                          </button>
-
-                          {/* Cancel Button */}
-                          <button
-                            onClick={() => {
-                              setEditIndex(null);
-                              setEditedUser({});
-                            }}
-                            className="flex items-center gap-1 bg-red-100 text-red-600 px-3 py-2 font-medium rounded-lg text-xs 
-                     hover:bg-red-200 transition border border-red-200 shadow-sm"
-                          >
-                            <XCircle size={14} />
-                            Cancel
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          {/* Edit Button */}
-                          <button
-                            onClick={() => handleEditClick(index)}
-                            className="flex items-center gap-1 bg-blue-500 text-white px-3 py-2 font-medium rounded-lg text-xs 
-                     hover:bg-blue-600 transition shadow-sm"
-                          >
-                            <Pencil size={14} />
-                            Edit
-                          </button>
-
-                          {/* Delete Button */}
-                          <button
-                            onClick={() => {
-                              setShowPopUp(true);
-                              setSelectedUser({ index, id: user.id });
-                            }}
-                            className="flex items-center gap-1 bg-red-100 text-red-600 px-3 py-2 font-medium rounded-lg text-xs 
-                     hover:bg-red-200 transition border border-red-200 shadow-sm"
-                          >
-                            <Trash2 size={14} />
-                            Delete
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </td>
-
+        <div className="bg-bg-secondary rounded-2xl border border-border-primary shadow-xs overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-border-primary text-left text-sm">
+              <thead className="bg-bg-tertiary/60 text-xs font-semibold uppercase text-text-secondary tracking-wider border-b border-border-primary">
+                <tr>
+                  <th className="px-5 py-3.5 whitespace-nowrap">#</th>
+                  <th className="px-5 py-3.5 whitespace-nowrap">Roll No</th>
+                  <th className="px-5 py-3.5 whitespace-nowrap">Name</th>
+                  <th className="px-5 py-3.5 whitespace-nowrap">Email</th>
+                  <th className="px-5 py-3.5 whitespace-nowrap">Course</th>
+                  <th className="px-5 py-3.5 whitespace-nowrap">Session</th>
+                  <th className="px-5 py-3.5 whitespace-nowrap">Role</th>
+                  <th className="px-5 py-3.5 whitespace-nowrap text-center">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-border-primary text-text-primary">
+                {users.map((user, index) => (
+                  <tr
+                    key={index}
+                    className="hover:bg-bg-hover/80 transition-colors duration-150 even:bg-bg-tertiary/20"
+                  >
+                    <td className="px-5 py-3.5 whitespace-nowrap font-mono text-xs text-text-muted">
+                      {index + 1}
+                    </td>
+
+                    <td className="px-5 py-3.5 whitespace-nowrap font-mono text-xs">
+                      {editIndex === index ? (
+                        editedUser.role === "admin" ? (
+                          user.rollno || "NA"
+                        ) : (
+                          <input
+                            type="number"
+                            name="rollno"
+                            value={editedUser.rollno || ""}
+                            onChange={handleInputChange}
+                            className="bg-bg-input text-text-primary border border-border-primary px-2 py-1 rounded-lg w-28 text-xs"
+                          />
+                        )
+                      ) : (
+                        user.rollno || "NA"
+                      )}
+                    </td>
+
+                    <td className="px-5 py-3.5 whitespace-nowrap font-semibold text-text-primary">
+                      {editIndex === index ? (
+                        <input
+                          name="name"
+                          value={editedUser.name}
+                          onChange={handleInputChange}
+                          className="bg-bg-input text-text-primary border border-border-primary px-2 py-1 rounded-lg w-40 text-xs"
+                        />
+                      ) : (
+                        user.name
+                      )}
+                    </td>
+
+                    <td className="px-5 py-3.5 whitespace-nowrap text-text-secondary text-xs">
+                      {user.email}
+                    </td>
+
+                    <td className="px-5 py-3.5 whitespace-nowrap capitalize text-xs">
+                      {editIndex === index ? (
+                        editedUser.role === "admin" ? (
+                          user.course || "NA"
+                        ) : (
+                          <select
+                            name="course"
+                            value={editedUser.course || ""}
+                            onChange={handleInputChange}
+                            className="bg-bg-input text-text-primary border border-border-primary px-2 py-1 rounded-lg w-24 text-xs"
+                          >
+                            <option value="" disabled>
+                              Select course
+                            </option>
+                            <option value="BCA">BCA</option>
+                            <option value="MCA">MCA</option>
+                          </select>
+                        )
+                      ) : (
+                        user.course || "NA"
+                      )}
+                    </td>
+
+                    <td className="px-5 py-3.5 whitespace-nowrap text-xs font-mono">
+                      {editIndex === index ? (
+                        editedUser.role === "admin" ? (
+                          user.session || "NA"
+                        ) : (
+                          <input
+                            type="text"
+                            name="session"
+                            placeholder="2021-2024"
+                            value={editedUser.session || ""}
+                            onChange={handleInputChange}
+                            className="bg-bg-input text-text-primary border border-border-primary px-2 py-1 rounded-lg w-28 text-xs"
+                          />
+                        )
+                      ) : (
+                        user.session || "NA"
+                      )}
+                    </td>
+
+                    <td className="px-5 py-3.5 whitespace-nowrap text-xs">
+                      {editIndex === index ? (
+                        <select
+                          name="role"
+                          value={editedUser.role}
+                          onChange={handleInputChange}
+                          className="bg-bg-input text-text-primary border border-border-primary px-2 py-1 rounded-lg w-full text-xs capitalize"
+                        >
+                          <option value="user">User</option>
+                          <option value="admin">Admin</option>
+                        </select>
+                      ) : (
+                        <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold capitalize ${
+                          user.role === 'admin' 
+                            ? 'bg-brand-light text-brand-primary border border-brand-border/40' 
+                            : 'bg-bg-tertiary text-text-secondary border border-border-primary'
+                        }`}>
+                          {user.role}
+                        </span>
+                      )}
+                    </td>
+
+                    <td className="px-5 py-3.5 whitespace-nowrap text-center">
+                      <div className="flex gap-2 justify-center">
+                        {editIndex === index ? (
+                          <>
+                            <button
+                              onClick={handleSaveClick}
+                              className="flex items-center gap-1 bg-status-success text-white px-2.5 py-1.5 rounded-lg text-xs font-medium hover:opacity-90 transition cursor-pointer"
+                            >
+                              <Save size={13} />
+                              Save
+                            </button>
+
+                            <button
+                              onClick={() => {
+                                setEditIndex(null);
+                                setEditedUser({});
+                              }}
+                              className="flex items-center gap-1 bg-bg-tertiary text-text-secondary border border-border-primary px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-bg-hover transition cursor-pointer"
+                            >
+                              <XCircle size={13} />
+                              Cancel
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => handleEditClick(index)}
+                              className="flex items-center gap-1 px-2.5 py-1.5 bg-brand-light text-brand-primary hover:bg-brand-primary hover:text-white border border-brand-border/40 rounded-lg text-xs font-semibold transition cursor-pointer"
+                            >
+                              <Pencil size={13} />
+                              Edit
+                            </button>
+
+                            <button
+                              onClick={() => {
+                                setShowPopUp(true);
+                                setSelectedUser({ index, id: user.id });
+                              }}
+                              className="flex items-center gap-1 px-2.5 py-1.5 bg-status-danger-bg text-status-danger hover:bg-status-danger hover:text-white border border-status-danger/30 rounded-lg text-xs font-semibold transition cursor-pointer"
+                            >
+                              <Trash2 size={13} />
+                              Delete
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : (
-        <h3 className="text-center text-2xl text-gray-400 mt-6">
-          No user to display
-        </h3>
+        <div className="text-center py-16 bg-bg-secondary border border-border-primary rounded-2xl">
+          <h3 className="text-lg font-semibold text-text-muted">No users to display</h3>
+          <p className="text-sm text-text-secondary mt-1">Add users individually or import an Excel file.</p>
+        </div>
       )}
 
+      {/* Format Info Modal */}
       {showFormat && (
-        <div className="fixed inset-0 flex justify-center items-center bg-black bg-opacity-40 z-50">
-          <div className="bg-white p-6 rounded-xl shadow-xl w-full max-w-lg relative animate-fadeIn">
-
-            {/* Close Button */}
+        <div className="fixed inset-0 flex justify-center items-center bg-black/60 backdrop-blur-xs z-50 p-4">
+          <div className="bg-bg-secondary border border-border-primary rounded-2xl shadow-2xl p-6 sm:p-8 w-full max-w-lg relative animate-fadeIn text-text-primary">
             <button
               onClick={() => setShowFormat(false)}
-              className="absolute top-3 right-3 text-gray-400 hover:text-red-500 transition"
+              className="absolute top-4 right-4 text-text-muted hover:text-text-primary p-1.5 rounded-lg hover:bg-bg-hover transition-colors cursor-pointer"
               aria-label="Close"
             >
               <X className="w-5 h-5" />
             </button>
 
-            {/* Header */}
             <div className="flex flex-col items-center text-center mb-5">
-              <AlertTriangle className="w-10 h-10 text-yellow-400 mb-2" />
-              <h2 className="text-xl font-semibold text-gray-800">
-                File Format Instructions
+              <div className="w-12 h-12 rounded-full bg-status-warning-bg text-status-warning flex items-center justify-center mb-3">
+                <AlertTriangle className="w-6 h-6" />
+              </div>
+              <h2 className="text-xl font-bold text-text-primary">
+                Excel Format Instructions
               </h2>
-              <p className="text-sm text-gray-500 mt-1">
+              <p className="text-xs text-text-secondary mt-1">
                 Column headings must match exactly (case-sensitive)
               </p>
             </div>
 
-            {/* Table */}
-            <div className="overflow-x-auto border rounded-lg mb-4">
-              <table className="w-full border-collapse text-sm">
-                <thead className="bg-gray-100 text-gray-700">
+            <div className="overflow-x-auto border border-border-primary rounded-xl mb-4">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-bg-tertiary text-text-secondary">
                   <tr>
-                    <th className="px-3 py-2 border">fullname</th>
-                    <th className="px-3 py-2 border">role</th>
-                    <th className="px-3 py-2 border">email</th>
-                    <th className="px-3 py-2 border">rollno</th>
-                    <th className="px-3 py-2 border">session</th>
-                    <th className="px-3 py-2 border">course</th>
+                    <th className="px-3 py-2 border-r border-border-primary font-mono">fullname</th>
+                    <th className="px-3 py-2 border-r border-border-primary font-mono">role</th>
+                    <th className="px-3 py-2 border-r border-border-primary font-mono">email</th>
+                    <th className="px-3 py-2 border-r border-border-primary font-mono">rollno</th>
+                    <th className="px-3 py-2 border-r border-border-primary font-mono">session</th>
+                    <th className="px-3 py-2 font-mono">course</th>
                   </tr>
                 </thead>
               </table>
             </div>
 
-            {/* Note */}
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-gray-700">
-              <b className="text-yellow-700">Note:</b> Fields
-              <span className="font-medium"> (rollno, course, session)</span> are
-              compulsory <span className="font-medium">only for users</span>.
+            <div className="bg-status-warning-bg border border-status-warning/30 rounded-xl p-3 text-xs text-text-secondary">
+              <b className="text-status-warning">Note:</b> Fields
+              <span className="font-semibold text-text-primary"> (rollno, course, session)</span> are
+              mandatory <span className="font-semibold text-text-primary">only for student users</span>.
             </div>
 
-            {/* Footer Button */}
             <div className="flex justify-center mt-6">
               <button
                 onClick={() => setShowFormat(false)}
-                className="bg-gray-100 text-gray-600 px-5 py-2 rounded-lg
-                     font-medium text-sm hover:bg-gray-200 transition"
+                className="bg-bg-tertiary text-text-primary px-6 py-2 rounded-xl font-semibold text-sm hover:bg-bg-hover transition cursor-pointer border border-border-primary"
               >
-                Got it
+                Understood
               </button>
             </div>
           </div>
@@ -615,59 +611,49 @@ const UserManagement = () => {
       )}
 
       {showForm && (
-        <div className="fixed inset-0 flex justify-center items-center bg-black bg-opacity-40 z-50">
-          <div className="bg-white p-6 rounded-md shadow-lg w-full max-w-md">
-            <AddUserForm onClose={() => setShowForm(false)} onAdd={addUser} />
-          </div>
-        </div>
+        <AddUserForm onClose={() => setShowForm(false)} onAdd={addUser} />
       )}
-      {showPopUp && (
 
-        <div className="fixed inset-0 flex justify-center items-center bg-black bg-opacity-40 z-50">
-          <div className="bg-white p-6 rounded-xl shadow-xl w-full max-w-md relative animate-fadeIn">
-            {/* Close Button */}
+      {showPopUp && (
+        <div className="fixed inset-0 flex justify-center items-center bg-black/60 backdrop-blur-xs z-50 p-4">
+          <div className="bg-bg-secondary border border-border-primary rounded-2xl shadow-2xl p-6 sm:p-8 w-full max-w-sm relative animate-fadeIn text-text-primary text-center">
             <button
               onClick={() => setShowPopUp(false)}
-              className="absolute top-3 right-3 text-gray-400 hover:text-red-500 transition"
+              className="absolute top-4 right-4 text-text-muted hover:text-text-primary p-1 rounded-lg"
               aria-label="Close"
             >
               <X className="w-5 h-5" />
             </button>
 
-            {/* Header */}
-            <div className="flex flex-col items-center text-center">
-              <AlertTriangle className="w-10 h-10 text-red-400 mb-3" />
-              <h2 className="text-xl font-semibold text-gray-800 mb-2">
-                Are you sure?
-              </h2>
-              <p className="text-sm text-gray-500 mb-6">
-                This action cannot be undone. Do you really want to delete this item?
-              </p>
+            <div className="w-12 h-12 rounded-full bg-status-danger-bg text-status-danger flex items-center justify-center mx-auto mb-3">
+              <Trash2 size={24} />
             </div>
+            <h2 className="text-xl font-bold text-text-primary mb-1">
+              Delete User?
+            </h2>
+            <p className="text-xs text-text-secondary mb-6">
+              This action cannot be undone. All user data and records will be deleted.
+            </p>
 
-            {/* Action Buttons */}
             <div className="flex gap-3 justify-center">
               <button
-                className="flex items-center justify-center gap-1 bg-gray-100 text-gray-600 px-4 py-2 rounded-lg 
-                   font-medium text-sm hover:bg-gray-200 transition"
+                className="px-4 py-2 rounded-xl border border-border-primary text-text-secondary hover:bg-bg-hover text-sm font-semibold transition cursor-pointer"
                 onClick={() => setShowPopUp(false)}
               >
-                No, Cancel
+                Cancel
               </button>
               <button
-                className="flex items-center justify-center gap-1 bg-red-500 text-white px-4 py-2 rounded-lg 
-                   font-medium text-sm hover:bg-red-600 transition shadow-sm"
+                className="px-4 py-2 rounded-xl bg-status-danger hover:opacity-90 text-white text-sm font-semibold transition cursor-pointer shadow-xs"
                 onClick={() => {
                   handleDelete(selectedUser.index, selectedUser.id);
                   setShowPopUp(false);
                 }}
               >
-                Yes, Delete
+                Confirm Delete
               </button>
             </div>
           </div>
         </div>
-
       )}
       <input type="file" hidden ref={inputref} onChange={handleExcelUpload} />
     </div>

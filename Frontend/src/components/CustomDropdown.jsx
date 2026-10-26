@@ -3,29 +3,27 @@ import { useState, useEffect } from "react";
 const CustomDropdown = ({ questions, selectedQuestions, onAdd }) => {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [tempSelected, setTempSelected] = useState([]); // local state for multi-select
+  const [tempSelected, setTempSelected] = useState([]);
 
   const getDifficultyBadgeColor = (difficulty) => {
-    switch (difficulty.toLowerCase()) {
+    switch (difficulty?.toLowerCase()) {
       case "easy":
-        return "bg-green-100 text-green-700";
+        return "bg-status-success-bg text-status-success border border-status-success/30";
       case "medium":
-        return "bg-yellow-100 text-yellow-700";
+        return "bg-status-warning-bg text-status-warning border border-status-warning/30";
       case "hard":
-        return "bg-red-100 text-red-700";
+        return "bg-status-danger-bg text-status-danger border border-status-danger/30";
       default:
-        return "bg-gray-100 text-gray-700";
+        return "bg-bg-tertiary text-text-muted border border-border-primary";
     }
   };
 
-  // Sync tempSelected with selectedQuestions when dropdown opens
   useEffect(() => {
     if (open) {
       setTempSelected(selectedQuestions);
     }
   }, [open, selectedQuestions]);
 
-  // Filter questions based on search query (case-insensitive)
   const filteredQuestions = questions.filter((q) => {
     const titleMatch = q.title.toLowerCase().includes(search.toLowerCase());
     const tagsMatch = q.tags.some((tag) =>
@@ -44,7 +42,6 @@ const CustomDropdown = ({ questions, selectedQuestions, onAdd }) => {
 
   const handleAddSelected = () => {
     if (tempSelected.length > 0) {
-      // Merge new selections with parent, avoiding duplicates
       const unique = Array.from(new Set([...selectedQuestions, ...tempSelected]));
       onAdd(unique);
       setTempSelected([]);
@@ -59,63 +56,71 @@ const CustomDropdown = ({ questions, selectedQuestions, onAdd }) => {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="w-full flex justify-between items-center border border-gray-300 px-4 py-2 rounded-md bg-white shadow-sm hover:ring-2 hover:ring-blue-400"
+        className="w-full flex justify-between items-center border border-border-primary px-3.5 py-2.5 rounded-xl bg-bg-input text-text-primary text-sm shadow-xs hover:border-brand-primary transition-all cursor-pointer"
       >
         {selectedQuestions.length > 0 ? (
-          <span className="font-medium">
+          <span className="font-medium text-text-primary">
             {selectedQuestions.length} question(s) selected
           </span>
         ) : (
-          "Select questions"
+          <span className="text-text-muted">Select questions...</span>
         )}
-        <span className="ml-2">▼</span>
+        <span className="text-xs text-text-muted ml-2">▼</span>
       </button>
 
       {/* Dropdown menu */}
       {open && (
-        <div className="absolute z-10 mt-2 w-full bg-white border rounded-md shadow-lg max-h-72 overflow-y-auto flex flex-col">
+        <div className="absolute z-30 mt-2 w-full bg-bg-secondary border border-border-primary rounded-xl shadow-xl max-h-72 overflow-y-auto flex flex-col text-text-primary animate-fadeIn">
           {/* Search bar + Add button */}
-          <div className="p-2 border-b flex gap-2">
+          <div className="p-2 border-b border-border-primary flex gap-2 bg-bg-tertiary/40">
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search questions..."
-              className="flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400"
+              placeholder="Search questions or tags..."
+              className="flex-1 px-3 py-1.5 bg-bg-input text-text-primary placeholder:text-text-muted border border-border-primary rounded-lg text-xs focus:outline-none focus:border-brand-primary"
             />
             <button
               onClick={handleAddSelected}
               disabled={tempSelected.length === 0}
-              className="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
+              className="px-3 py-1.5 bg-brand-primary text-white rounded-lg text-xs font-semibold hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all"
             >
-              Add
+              Add Selected
             </button>
           </div>
 
           {/* Question list */}
-          <div className="overflow-y-auto">
+          <div className="overflow-y-auto divide-y divide-border-primary">
             {filteredQuestions.map((q) => {
               const isSelected = tempSelected.includes(q.id);
               return (
                 <div
                   key={q.id}
                   onClick={() => toggleSelect(q.id)}
-                  className={`px-4 py-3 cursor-pointer border-b flex gap-2 items-center ${
-                    isSelected ? "bg-blue-200" : "hover:bg-blue-50"
+                  className={`px-3.5 py-2.5 cursor-pointer flex justify-between items-center transition-colors text-xs ${
+                    isSelected ? "bg-brand-light text-brand-primary font-semibold" : "hover:bg-bg-hover text-text-primary"
                   }`}
                 >
-                  <div className="font-semibold">{q.title}</div>
-                  <div className="gap-2 mt-1">
-                    {q.tags.map((tag, i) => (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      readOnly
+                      className="rounded border-border-primary text-brand-primary"
+                    />
+                    <span>{q.title}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {q.tags.slice(0, 2).map((tag, i) => (
                       <span
                         key={i}
-                        className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full text-xs font-medium"
+                        className="bg-bg-tertiary text-text-secondary border border-border-primary px-1.5 py-0.5 rounded-full text-[10px]"
                       >
                         {tag}
                       </span>
                     ))}
                     <span
-                      className={`px-2 py-0.5 rounded-full text-xs font-medium ${getDifficultyBadgeColor(
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${getDifficultyBadgeColor(
                         q.difficulty
                       )}`}
                     >
@@ -127,8 +132,8 @@ const CustomDropdown = ({ questions, selectedQuestions, onAdd }) => {
             })}
 
             {filteredQuestions.length === 0 && (
-              <div className="p-4 text-gray-500 text-center text-sm">
-                No questions found
+              <div className="p-4 text-text-muted text-center text-xs">
+                No matching questions found
               </div>
             )}
           </div>
