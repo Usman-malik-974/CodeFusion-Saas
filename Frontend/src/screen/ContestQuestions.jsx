@@ -96,11 +96,11 @@ const ContestQuestions = () => {
         const handleFullScreenChange = () => {
             // setfullscreenchange((prev) => prev + 1);
 
-            socket.emit("fullScreenChange", { contestId, token })
+            socket.emit("fullScreenChange", { contestId: id })
         }
         const handleTabSwitch = () => {
             // settabswitch((prev) => prev + 1);
-            socket.emit("tabSwitch", { contestId, token })
+            socket.emit("tabSwitch", { contestId: id })
         }
         document.addEventListener("fullscreenchange", handleFullScreenChange);
         document.addEventListener("webkitfullscreenchange", handleFullScreenChange);

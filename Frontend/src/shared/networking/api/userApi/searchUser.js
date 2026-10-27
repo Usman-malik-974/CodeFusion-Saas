@@ -1,11 +1,10 @@
 const searchUser = async (query,by) => {
     try {
-      const token=localStorage.getItem('token');
       const response = await fetch(
         `${import.meta.env.VITE_SERVER_URL}/api/users/search`,
         {
+      credentials: "include",
           headers: {
-            'Authorization': `Bearer ${token}`,
             "Content-Type": "application/json",
         },
           method: "POST",

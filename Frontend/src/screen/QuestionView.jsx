@@ -26,7 +26,6 @@ const QuestionView = () => {
     // const { id } = useParams();
     const { isDark, toggleTheme } = useTheme();
     const location = useLocation();
-    const token = localStorage.getItem("token");
     const question = location.state?.questionData;
     const contestId = location?.state.contestId;
     const batchId = location?.state.batchId;
@@ -128,11 +127,11 @@ int main() {
         const handleFullScreenChange = () => {
             // setfullscreenchange((prev) => prev + 1);
 
-            socket.emit("fullScreenChange", { contestId, token })
+            socket.emit("fullScreenChange", { contestId })
         }
         const handleTabSwitch = () => {
             // settabswitch((prev) => prev + 1);
-            socket.emit("tabSwitch", { contestId, token })
+            socket.emit("tabSwitch", { contestId })
         }
         document.addEventListener("fullscreenchange", handleFullScreenChange);
         document.addEventListener("webkitfullscreenchange", handleFullScreenChange);

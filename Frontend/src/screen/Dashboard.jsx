@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { BiLogOut } from "react-icons/bi";
 import { getUserQuestions } from "../shared/networking/api/questionApi/getUserQuestions";
 import { getUserBatches } from "../shared/networking/api/userApi/getUserBatches";
+import { logoutUser } from "../shared/networking/api/userApi/logoutUser";
 import { HashLoader } from "react-spinners";
 import { toast } from "react-toastify";
 import ThemeToggle from "../components/common/ThemeToggle";
@@ -17,7 +18,8 @@ const Dashboard = () => {
     const location = useLocation();
     const name = location.state?.name;
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        await logoutUser();
         localStorage.removeItem("token");
         navigate("/login");
     };

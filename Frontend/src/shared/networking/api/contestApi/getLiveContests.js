@@ -1,10 +1,7 @@
 const getLiveContests = async () => {
     try {
-      const token=localStorage.getItem('token');
       const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/api/contests/getlivecontests`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-      },
+      credentials: "include",
       });
       const data = await response.json();
       return data;

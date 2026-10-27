@@ -1,12 +1,19 @@
 const { User } = require("../models/index");
 const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
-const {sendWelcomeMail,sendPasswordResetMail} = require("../utils/sendMail");
+const crypto = require("crypto");
+const { sendWelcomeMail, sendPasswordResetMail } = require("../utils/sendMail");
 const isAdmin = require("../utils/isAdmin");
 const generatePassword = require("../utils/generatePassword");
+const {
+  generateAccessToken,
+  generateRefreshToken,
+  verifyRefreshToken,
+  setAuthCookies,
+  clearAuthCookies,
+  parseCookies,
+} = require("../utils/tokenUtils");
 
 const loginUser = async (req, res) => {
-  console.log(req.body);
   const { email, password } = req.body;
 
   try {
@@ -21,14 +28,13 @@ const loginUser = async (req, res) => {
     if (!isMatch) {
       return res.status(401).json({ error: "Invalid email or password" });
     }
-    const token = jwt.sign(
-      { id: user._id, email: user.email },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
+
+    const accessToken = generateAccessToken(user);
+    const refreshToken = generateRefreshToken(user);
+    setAuthCookies(res, accessToken, refreshToken);
+
     res.status(200).json({
       message: "Login successful",
-      token,
       user: {
         id: user._id,
         email: user.email,
@@ -42,7 +48,58 @@ const loginUser = async (req, res) => {
   }
 };
 
+const refreshTokenUser = async (req, res) => {
+  try {
+    const cookies = parseCookies(req.headers.cookie);
+    const refreshToken = cookies.refreshToken;
+    if (!refreshToken) {
+      return res.status(401).json({ error: "Refresh token missing" });
+    }
 
+    const decoded = verifyRefreshToken(refreshToken);
+    const user = await User.findById(decoded.id);
+    if (!user || (user.tokenVersion || 0) !== (decoded.tokenVersion || 0)) {
+      clearAuthCookies(res);
+      return res.status(401).json({ error: "Invalid or revoked session" });
+    }
+
+    const newAccessToken = generateAccessToken(user);
+    const newRefreshToken = generateRefreshToken(user);
+    setAuthCookies(res, newAccessToken, newRefreshToken);
+
+    return res.status(200).json({
+      message: "Token refreshed successfully",
+      user: {
+        id: user._id,
+        email: user.email,
+        name: user.fullname,
+        role: user.role,
+      },
+    });
+  } catch (err) {
+    clearAuthCookies(res);
+    return res.status(401).json({ error: "Invalid or expired refresh token" });
+  }
+};
+
+const logoutUser = async (req, res) => {
+  try {
+    const cookies = parseCookies(req.headers.cookie);
+    if (cookies.refreshToken) {
+      try {
+        const decoded = verifyRefreshToken(cookies.refreshToken);
+        await User.findByIdAndUpdate(decoded.id, { $inc: { tokenVersion: 1 } });
+      } catch {
+        // Ignore expired/invalid token during logout
+      }
+    }
+    clearAuthCookies(res);
+    return res.status(200).json({ message: "Logged out successfully" });
+  } catch (err) {
+    clearAuthCookies(res);
+    return res.status(200).json({ message: "Logged out successfully" });
+  }
+};
 
 const signupUser = async (req, res) => {
   try {
@@ -50,7 +107,6 @@ const signupUser = async (req, res) => {
       return res.status(403).json({ error: "Unauthorized Access." });
     }
     const { fullname, email, role, course, session, rollno } = req.body;
-    console.log(req.body);
     if (!fullname || !email || !role) {
       return res.status(400).json({ error: "All fields are required." });
     }
@@ -106,20 +162,32 @@ const requestPasswordReset = async (req, res) => {
 
     const user = await User.findOne({ email });
 
+    // Prevent user enumeration by returning the same success message
     if (!user) {
-      return res.status(404).json({ error: "No user found with this email." });
+      return res.status(200).json({
+        message: "If an account with this email exists, a reset link has been sent.",
+      });
     }
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: "1h" });
-    user.resetToken = token;
+
+    const rawResetToken = crypto.randomBytes(32).toString("hex");
+    const hashedResetToken = crypto
+      .createHash("sha256")
+      .update(rawResetToken)
+      .digest("hex");
+
+    user.resetToken = hashedResetToken;
+    user.resetTokenExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
     await user.save();
 
     await sendPasswordResetMail({
       to: email,
       fullname: user.fullname,
-      token,
+      token: rawResetToken,
     });
 
-    return res.status(200).json({ message: "Reset password email sent." });
+    return res.status(200).json({
+      message: "If an account with this email exists, a reset link has been sent.",
+    });
   } catch (err) {
     console.error("Reset Password Error:", err);
     return res.status(500).json({ error: "Internal Server Error" });
@@ -129,26 +197,47 @@ const requestPasswordReset = async (req, res) => {
 const resetPassword = async (req, res) => {
   const { token, newPassword } = req.body;
 
-  if (!token || !newPassword)
-    return res.status(400).json({ error: 'Please provide all details.' });
+  if (!token || !newPassword) {
+    return res.status(400).json({ error: "Please provide all details." });
+  }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const userId = decoded.userId;
-    const user = await User.findOne({ _id: userId, resetToken: token });
-    if (!user)
-    {
-      return res.status(400).json({ error: 'Invalid or expired email' });
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(String(token))
+      .digest("hex");
+
+    const user = await User.findOne({
+      resetToken: hashedToken,
+      resetTokenExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+      return res.status(400).json({ error: "Invalid or expired reset link." });
     }
+
     const hashedPassword = await bcrypt.hash(newPassword, 10);
     user.password = hashedPassword;
     user.resetToken = undefined;
+    user.resetTokenExpires = undefined;
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
-    res.status(200).json({ message: 'Password has been reset successfully' });
+
+    clearAuthCookies(res);
+    return res
+      .status(200)
+      .json({ message: "Password has been reset successfully" });
   } catch (err) {
-    console.error('Reset password error:', err);
-    res.status(500).json({ error: 'Internal Server error' });
+    console.error("Reset password error:", err);
+    return res.status(500).json({ error: "Internal Server error" });
   }
 };
 
-module.exports = { loginUser, signupUser,requestPasswordReset,resetPassword};
+module.exports = {
+  loginUser,
+  refreshTokenUser,
+  logoutUser,
+  signupUser,
+  requestPasswordReset,
+  resetPassword,
+};

@@ -42,8 +42,9 @@ const ContestLogin = () => {
                 toast.success(res.message);
                 if (res.newJoin) {
                     localStorage.clear();
+                } else {
+                    localStorage.removeItem("token");
                 }
-                localStorage.setItem("token", res.token);
                 navigate("/test/questions", { state: { id: id } });
             }
             setLoader(false);

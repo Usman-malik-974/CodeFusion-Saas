@@ -2,7 +2,11 @@ const mongoose = require("mongoose");
 const { Contest, User, ContestParticipation, Submission } = require('../models/index');
 const isAdmin = require('../utils/isAdmin');
 const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
+const {
+  generateAccessToken,
+  generateRefreshToken,
+  setAuthCookies,
+} = require("../utils/tokenUtils");
 const addToQueueWithTimeout = require("../utils/addToQueueWithTimeout");
 const getContestLeaderboard = require('../utils/getContestLeaderBoard');
 const NodeCache = require("node-cache");
@@ -388,7 +392,6 @@ const updateContest = async (req, res) => {
 const joinContest = async (req, res) => {
   try {
     const { email, password, contestId, contestCode } = req.body;
-    console.log(req.body);
     const user = await User.findOne({ email });
     if (!user) {
       return res.status(404).json({ error: "User not found" });
@@ -423,14 +426,11 @@ const joinContest = async (req, res) => {
       if (participation.status === "done") {
         return res.status(400).json({ error: "You have already completed this contest" });
       }
-      const token = jwt.sign(
-        { id: user._id, email: user.email },
-        process.env.JWT_SECRET,
-        { expiresIn: "7d" }
-      );
+      const accessToken = generateAccessToken(user);
+      const refreshToken = generateRefreshToken(user);
+      setAuthCookies(res, accessToken, refreshToken);
       return res.status(200).json({
         message: "Contest joined successfully",
-        token
       });
     }
     const tempParticipation = new ContestParticipation({
@@ -451,15 +451,11 @@ const joinContest = async (req, res) => {
     }
 
     await tempParticipation.save();
-    const token = jwt.sign(
-      { id: user._id, email: user.email },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
-    console.log(token);
+    const accessToken = generateAccessToken(user);
+    const refreshToken = generateRefreshToken(user);
+    setAuthCookies(res, accessToken, refreshToken);
     return res.status(200).json({
       message: "Contest joined successfully",
-      token,
       newJoin: true,
     });
 

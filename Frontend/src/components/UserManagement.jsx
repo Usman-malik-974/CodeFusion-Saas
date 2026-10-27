@@ -227,14 +227,11 @@ const UserManagement = () => {
 
     const formData = new FormData();
     formData.append("file", file);
-    const token = localStorage.getItem("token");
 
     try {
       const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/api/users/upload`, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: "include",
         body: formData,
       });
 

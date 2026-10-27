@@ -1,11 +1,10 @@
 const updateUser = async (id, updateData) => {
   console.log(updateData,id);
     try {
-      const token=localStorage.getItem('token');
       const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/api/users/${id}`, {
+      credentials: "include",
         method: 'PUT',
         headers: {
-          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
       },
         body: JSON.stringify(updateData),

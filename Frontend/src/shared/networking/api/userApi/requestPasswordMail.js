@@ -1,6 +1,7 @@
 const requestPasswordMail = async (email) => {
     try {
       const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/api/auth/reqpassreset`, {
+      credentials: "include",
         method: "POST",
         headers: {
           "Content-Type": "application/json",

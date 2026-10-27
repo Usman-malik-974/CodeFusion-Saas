@@ -1,10 +1,9 @@
 const deleteQuestion = async (id) => {
     try {
-      const token=localStorage.getItem('token');
       const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/api/questions/${id}`, {
+      credentials: "include",
         method: 'DELETE',
         headers: {
-          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
       },
       });

@@ -1,11 +1,10 @@
 const assignQuestiontoBatch = async (questionId, batchId) => {
     try {
-      const token = localStorage.getItem('token');
       const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/api/questions/assigntobatch`, {
+      credentials: "include",
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({
           questionId,

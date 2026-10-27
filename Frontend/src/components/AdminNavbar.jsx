@@ -12,6 +12,7 @@ import {
   Code 
 } from "lucide-react";
 import ThemeToggle from "./common/ThemeToggle";
+import { logoutUser } from "../shared/networking/api/userApi/logoutUser";
 
 const navLinks = [
   { to: "", label: "Question Bank", icon: FileCode2, end: true },
@@ -24,7 +25,8 @@ const AdminNavbar = () => {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await logoutUser();
     localStorage.removeItem("token");
     navigate("/login", { replace: true });
   };

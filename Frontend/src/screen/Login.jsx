@@ -15,10 +15,6 @@ const Login = () => {
     const [showForgotPasswordForm, setShowForgotPasswordForm] = useState(false);
     const navigate = useNavigate();
 
-    useEffect(() => {
-        const token = localStorage.getItem("token");
-    }, []);
-
     const validationSchema = Yup.object({
         email: Yup.string().email('Invalid email').required('Email is Required'),
         password: Yup.string().required('Password Required'),
@@ -36,8 +32,7 @@ const Login = () => {
                 const res = await loginUser(values.email.trim(), values.password.trim());
                 if (res.user) {
                     const userDetails = res.user;
-                    const token = res.token;
-                    localStorage.setItem("token", token);
+                    localStorage.removeItem("token");
                     if (userDetails.role === 'admin') {
                         navigate("/admin");
                     } else {

@@ -1,6 +1,7 @@
 const runCode=async(code,language,input)=>{
     try{
         const response=await fetch(`${import.meta.env.VITE_SERVER_URL}/api/code/run`,{
+      credentials: "include",
             method:"POST",
             headers:{
                 "Content-Type":"application/json",

@@ -1,10 +1,7 @@
 const getUserBatches = async () => {
     try {
-      const token = localStorage.getItem('token');
       const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/api/users/batches`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        },
+      credentials: "include",
       });
       if (response.status >= 401 && response.status<=404) {
         return { status: response.status};

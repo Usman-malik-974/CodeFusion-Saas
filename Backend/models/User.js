@@ -54,8 +54,17 @@ const userSchema = new mongoose.Schema({
     },
   ],
   
-  resetToken:{
-    type:String
+  resetToken: {
+    type: String,
+  },
+
+  resetTokenExpires: {
+    type: Date,
+  },
+
+  tokenVersion: {
+    type: Number,
+    default: 0,
   },
   
   assignedQuestions: [

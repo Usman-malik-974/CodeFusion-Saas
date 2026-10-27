@@ -1,10 +1,9 @@
 const updateContest=async(contestData)=> {
     try {
-        const token=localStorage.getItem('token');
         const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/api/contests/update`, {
+      credentials: "include",
             method: 'POST',
             headers: {
-                'Authorization': `Bearer ${token}`,
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify(contestData)
