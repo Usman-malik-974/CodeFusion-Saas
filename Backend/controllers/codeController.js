@@ -193,8 +193,7 @@ exports.runCode = async (req, res) => {
 
 
 exports.runTestCases = async (req, res, io) => {
-  console.log(req.body);
-  const { code, language, questionId, contestId,batchId } = req.body;
+  const { code, language, questionId, contestId, batchId, socketId } = req.body;
   if (!code || !language || !questionId) {
     return res.status(400).json({ error: 'Missing code, language, or questionId' });
   }
@@ -277,6 +276,14 @@ exports.runTestCases = async (req, res, io) => {
   await fs.writeFile(codePath, code);
   await new Promise(r => setTimeout(r, 100));
   if (compileCmd) {
+    if (socketId && io) {
+      io.to(socketId).emit("testcase-status", {
+        status: "Compiling...",
+        completed: 0,
+        total: testCases.length,
+      });
+      await new Promise((r) => setImmediate(r));
+    }
     try {
       execSync(`docker exec ${containerName} sh -c "${compileCmd}"`, { timeout });
     } catch (compileErr) {
@@ -293,7 +300,15 @@ exports.runTestCases = async (req, res, io) => {
       });
     }
   }
-  const runTestCase = async (test) => {
+  if (socketId && io) {
+    io.to(socketId).emit("testcase-status", {
+      status: "Running test cases...",
+      completed: 0,
+      total: testCases.length,
+    });
+  }
+  let completedCount = 0;
+  const runTestCase = async (test, index) => {
     try {
       const input = (test.input || '').trim();
       const expected = (test.output || '').trim();
@@ -332,7 +347,15 @@ exports.runTestCases = async (req, res, io) => {
         result.expected = expected;
         result.actual = actual;
       }
-
+      completedCount += 1;
+      if (socketId && io) {
+        io.to(socketId).emit("testcase-progress", {
+          index,
+          completed: completedCount,
+          total: testCases.length,
+          result,
+        });
+      }
       return result;
     }
     catch (err) {
@@ -342,7 +365,9 @@ exports.runTestCases = async (req, res, io) => {
 
 
   try {
-    const results = await Promise.all(testCases.map(runTestCase));
+    const results = await Promise.all(
+      testCases.map((test, index) => runTestCase(test, index))
+    );
     await fs.remove(tempDir);
     const obtainedMarks = results.reduce((acc, r) => acc + (r.obtainedMarks || 0), 0);
     const totalMarks = results.reduce((acc, r) => acc + (r.totalMarks || 0), 0);
@@ -350,7 +375,7 @@ exports.runTestCases = async (req, res, io) => {
     const totalCount = testCases.length;
     const submission = new Submission({
       ...(contestId && { contestId, obtainedMarks }),
-      ...(batchId && {batchId}),
+      ...(batchId && { batchId }),
       userID: req.user.id,
       questionID: questionId,
       passed: passedCount,
@@ -360,7 +385,7 @@ exports.runTestCases = async (req, res, io) => {
       code
     });
 
-    await submission.save(); 
+    await submission.save();
     if (contestId) {
       const leaderboard = await getContestLeaderboard(contestId);
       io.to(`Contest_${contestId}`).emit('leaderboard-changed', { contestId, leaderboard });

@@ -1,4 +1,4 @@
-import { useParams, useLocation } from "react-router-dom";
+import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Editor } from "@monaco-editor/react";
 import { MdDarkMode, MdOutlineDarkMode } from "react-icons/md";
@@ -16,9 +16,11 @@ import { toast } from "react-toastify";
 import HashLoader from 'react-spinners/HashLoader';
 import { useTheme } from "../theme/ThemeContext";
 import ThemeToggle from "../components/common/ThemeToggle";
+import socket from "../shared/soket";
 
 const AdminQuestionView = () => {
     const location = useLocation();
+    const navigate = useNavigate();
     const { isDark } = useTheme();
     const [question, setQuestion] = useState({});
 
@@ -40,6 +42,7 @@ int main() {
     const [submissions, setSubmissions] = useState([]);
     const [disabled, setDisabled] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [runProgress, setRunProgress] = useState(null);
 
 
     const [viewingCode, setViewingCode] = useState(null);
@@ -49,31 +52,59 @@ int main() {
         setIsLoading(true);
         const res = await getQuestion(id);
         if (res.error) {
-            toast.error(error);
+            toast.error(res.error);
+            setIsLoading(false);
             return;
         }
         setIsLoading(false);
         setQuestion(res.question);
-        console.log(res);
     }
 
     useEffect(() => {
-        const data = location.state?.questionId || "";
-        // setQuestion((prev) => ({ ...prev, ...data }));
+        const data = location.state?.questionId;
+        if (!data) {
+            toast.error("No question selected");
+            navigate("/admin", { replace: true });
+            return;
+        }
         LoadQuestionData(data);
-        console.log("IN effect" + data);
-    }, [location.state]);
+    }, [location.state, navigate]);
 
     // Optional: for debugging updated state
     useEffect(() => {
-        console.log("Updated question:", question);
-    }, [question]);
-    useEffect(() => {
+        if (!question?.id) return;
         const prevData = JSON.parse(localStorage.getItem(question.id));
         if (prevData && prevData.code && language === prevData.language) {
             setCode(prevData.code);
         }
-    }, [language]);
+    }, [language, question]);
+
+    useEffect(() => {
+        const handleStatus = (data) => {
+            setRunProgress(data);
+        };
+
+        const handleProgress = ({ index, completed, total, result }) => {
+            setRunProgress({
+                status: "Running test cases...",
+                completed,
+                total,
+            });
+            setTestResults((prev) => {
+                const updated = Array.isArray(prev) ? [...prev] : [];
+                updated[index] = result;
+                return updated;
+            });
+        };
+
+        socket.on("testcase-status", handleStatus);
+        socket.on("testcase-progress", handleProgress);
+
+        return () => {
+            socket.off("testcase-status", handleStatus);
+            socket.off("testcase-progress", handleProgress);
+        };
+    }, []);
 
     const getDifficultyBadgeColor = (level) => {
         switch (level) {
@@ -106,10 +137,23 @@ int main() {
                 setCustomOutput(res.output); // ✅ triggers console tab
             }
         } else {
-            setTestCaseRunSuccess(false);
+            setTestCaseRunSuccess(true);
+            setTestResults(
+                (question?.testCases || []).map(() => ({ verdict: "Running" }))
+            );
+            setRunProgress({
+                status: "Starting...",
+                completed: 0,
+                total: question?.testCases?.length || 0,
+            });
             // Run with test cases
-            const res = await runTestCases({code, language, questionId:question.id});
-            // console.log(res);
+            const res = await runTestCases({
+                code,
+                language,
+                questionId: question.id,
+                socketId: socket.id,
+            });
+            setRunProgress(null);
 
             if (res.status && (res.status >= 401 && res.status <= 404)) {
                 toast.error("Unauthorized Access");
@@ -118,6 +162,7 @@ int main() {
             }
 
             if (res.error) {
+                setTestResults(null);
                 setErrorMessage(res.error);
             } else {
                 setTestResults(res.results);
@@ -286,10 +331,15 @@ int main() {
                             </div>
 
                             {/* Problem Sections */}
-                            <div className="space-y-4 pt-2">
+                            <div className="space-y-5 pt-3">
                                 {/* Problem Statement */}
-                                <div>
-                                    <h4 className="font-bold text-xs uppercase tracking-wider text-text-muted mb-1.5">Problem Statement</h4>
+                                <div className="space-y-2">
+                                    <div className="flex items-center gap-2">
+                                        <span className="w-1 h-4 rounded-full bg-brand-primary" />
+                                        <h4 className="font-bold text-xs uppercase tracking-widest text-text-secondary">
+                                            Problem Statement
+                                        </h4>
+                                    </div>
                                     {isEditable ? (
                                         <textarea
                                             value={question?.statement || ""}
@@ -297,18 +347,23 @@ int main() {
                                                 setQuestion({ ...question, statement: e.target.value })
                                             }
                                             rows={5}
-                                            className="w-full p-3.5 rounded-xl border border-border-primary bg-bg-input text-text-primary text-xs font-sans outline-none focus:ring-1 focus:ring-brand-primary"
+                                            className="problem-prose w-full p-4 rounded-xl border border-border-primary bg-bg-input text-text-primary outline-none focus:ring-1 focus:ring-brand-primary"
                                         />
                                     ) : (
-                                        <pre className="whitespace-pre-wrap p-3.5 rounded-xl border border-border-primary bg-bg-input text-text-primary font-sans text-xs leading-relaxed">
+                                        <pre className="problem-prose whitespace-pre-wrap p-4 rounded-xl border border-border-primary bg-bg-input/90 text-text-primary shadow-2xs">
                                             {question?.statement}
                                         </pre>
                                     )}
                                 </div>
 
                                 {/* Input Format */}
-                                <div>
-                                    <h4 className="font-bold text-xs uppercase tracking-wider text-text-muted mb-1.5">Input Format</h4>
+                                <div className="space-y-2">
+                                    <div className="flex items-center gap-2">
+                                        <span className="w-1 h-3.5 rounded-full bg-indigo-500" />
+                                        <h4 className="font-bold text-xs uppercase tracking-widest text-text-secondary">
+                                            Input Format
+                                        </h4>
+                                    </div>
                                     {isEditable ? (
                                         <textarea
                                             value={question?.inputFormat || ""}
@@ -316,18 +371,23 @@ int main() {
                                                 setQuestion({ ...question, inputFormat: e.target.value })
                                             }
                                             rows={3}
-                                            className="w-full p-3.5 rounded-xl border border-border-primary bg-bg-input text-text-primary text-xs font-sans outline-none focus:ring-1 focus:ring-brand-primary"
+                                            className="problem-spec-text w-full p-3.5 rounded-xl border border-border-primary bg-bg-input text-text-primary outline-none focus:ring-1 focus:ring-brand-primary"
                                         />
                                     ) : (
-                                        <pre className="whitespace-pre-wrap p-3.5 rounded-xl border border-border-primary bg-bg-input text-text-primary font-sans text-xs leading-relaxed">
+                                        <pre className="problem-spec-text whitespace-pre-wrap p-3.5 pl-4 rounded-xl border border-border-primary border-l-4 border-l-brand-primary/80 bg-bg-input/80 text-text-primary">
                                             {question?.inputFormat}
                                         </pre>
                                     )}
                                 </div>
 
                                 {/* Output Format */}
-                                <div>
-                                    <h4 className="font-bold text-xs uppercase tracking-wider text-text-muted mb-1.5">Output Format</h4>
+                                <div className="space-y-2">
+                                    <div className="flex items-center gap-2">
+                                        <span className="w-1 h-3.5 rounded-full bg-emerald-500" />
+                                        <h4 className="font-bold text-xs uppercase tracking-widest text-text-secondary">
+                                            Output Format
+                                        </h4>
+                                    </div>
                                     {isEditable ? (
                                         <textarea
                                             value={question?.outputFormat || ""}
@@ -335,51 +395,66 @@ int main() {
                                                 setQuestion({ ...question, outputFormat: e.target.value })
                                             }
                                             rows={3}
-                                            className="w-full p-3.5 rounded-xl border border-border-primary bg-bg-input text-text-primary text-xs font-sans outline-none focus:ring-1 focus:ring-brand-primary"
+                                            className="problem-spec-text w-full p-3.5 rounded-xl border border-border-primary bg-bg-input text-text-primary outline-none focus:ring-1 focus:ring-brand-primary"
                                         />
                                     ) : (
-                                        <pre className="whitespace-pre-wrap p-3.5 rounded-xl border border-border-primary bg-bg-input text-text-primary font-sans text-xs leading-relaxed">
+                                        <pre className="problem-spec-text whitespace-pre-wrap p-3.5 pl-4 rounded-xl border border-border-primary border-l-4 border-l-emerald-500/80 bg-bg-input/80 text-text-primary">
                                             {question?.outputFormat}
                                         </pre>
                                     )}
                                 </div>
 
-                                {/* Sample Input */}
-                                <div>
-                                    <h4 className="font-bold text-xs uppercase tracking-wider text-text-muted mb-1.5">Sample Input</h4>
-                                    {isEditable ? (
-                                        <textarea
-                                            value={question?.sampleInput || ""}
-                                            onChange={(e) =>
-                                                setQuestion({ ...question, sampleInput: e.target.value })
-                                            }
-                                            rows={3}
-                                            className="w-full p-3 rounded-xl border border-border-primary bg-bg-input font-mono text-xs text-text-primary outline-none focus:ring-1 focus:ring-brand-primary"
-                                        />
-                                    ) : (
-                                        <pre className="p-3 rounded-xl border border-border-primary bg-bg-input font-mono text-xs text-text-primary">
-                                            {question?.sampleInput}
-                                        </pre>
-                                    )}
-                                </div>
+                                {/* Sample Input & Output */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                                    <div className="space-y-1.5">
+                                        <div className="flex items-center justify-between">
+                                            <h4 className="font-bold text-xs uppercase tracking-widest text-text-muted">
+                                                Sample Input
+                                            </h4>
+                                            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-bg-tertiary text-text-muted border border-border-primary">
+                                                STDIN
+                                            </span>
+                                        </div>
+                                        {isEditable ? (
+                                            <textarea
+                                                value={question?.sampleInput || ""}
+                                                onChange={(e) =>
+                                                    setQuestion({ ...question, sampleInput: e.target.value })
+                                                }
+                                                rows={3}
+                                                className="w-full p-3.5 rounded-xl border border-border-primary bg-bg-input font-mono text-[13px] leading-relaxed text-text-primary outline-none focus:ring-1 focus:ring-brand-primary"
+                                            />
+                                        ) : (
+                                            <pre className="p-3.5 rounded-xl border border-border-primary bg-bg-input font-mono text-[13px] leading-relaxed text-text-primary overflow-x-auto">
+                                                {question?.sampleInput}
+                                            </pre>
+                                        )}
+                                    </div>
 
-                                {/* Sample Output */}
-                                <div>
-                                    <h4 className="font-bold text-xs uppercase tracking-wider text-text-muted mb-1.5">Sample Output</h4>
-                                    {isEditable ? (
-                                        <textarea
-                                            value={question?.sampleOutput || ""}
-                                            onChange={(e) =>
-                                                setQuestion({ ...question, sampleOutput: e.target.value })
-                                            }
-                                            rows={3}
-                                            className="w-full p-3 rounded-xl border border-border-primary bg-bg-input font-mono text-xs text-text-primary outline-none focus:ring-1 focus:ring-brand-primary"
-                                        />
-                                    ) : (
-                                        <pre className="p-3 rounded-xl border border-border-primary bg-bg-input font-mono text-xs text-text-primary">
-                                            {question?.sampleOutput}
-                                        </pre>
-                                    )}
+                                    <div className="space-y-1.5">
+                                        <div className="flex items-center justify-between">
+                                            <h4 className="font-bold text-xs uppercase tracking-widest text-text-muted">
+                                                Sample Output
+                                            </h4>
+                                            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-bg-tertiary text-text-muted border border-border-primary">
+                                                STDOUT
+                                            </span>
+                                        </div>
+                                        {isEditable ? (
+                                            <textarea
+                                                value={question?.sampleOutput || ""}
+                                                onChange={(e) =>
+                                                    setQuestion({ ...question, sampleOutput: e.target.value })
+                                                }
+                                                rows={3}
+                                                className="w-full p-3.5 rounded-xl border border-border-primary bg-bg-input font-mono text-[13px] leading-relaxed text-text-primary outline-none focus:ring-1 focus:ring-brand-primary"
+                                            />
+                                        ) : (
+                                            <pre className="p-3.5 rounded-xl border border-border-primary bg-bg-input font-mono text-[13px] leading-relaxed text-text-primary overflow-x-auto">
+                                                {question?.sampleOutput}
+                                            </pre>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -522,6 +597,7 @@ int main() {
                                 }}
                                 isDark={isDark}
                                 results={testResults}
+                                runProgress={runProgress}
                                 errorMessage={errorMessage}
                                 setErrorMessage={setErrorMessage}
                                 customInput={customInput}

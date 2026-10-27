@@ -8,12 +8,14 @@ import { toast } from 'react-toastify';
 import { joinContest } from "../shared/networking/api/contestApi/joinContest";
 import { validateContestId } from "../shared/networking/api/contestApi/validateContestId";
 import ThemeToggle from "../components/common/ThemeToggle";
+import { useAuth } from "../context/AuthContext";
 
 const ContestLogin = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [loader, setLoader] = useState(false);
     const { id } = useParams();
     const navigate = useNavigate();
+    const { setUser } = useAuth();
 
     const validationSchema = Yup.object({
         email: Yup.string().email('Invalid email').required('Email is Required'),
@@ -44,6 +46,9 @@ const ContestLogin = () => {
                     localStorage.clear();
                 } else {
                     localStorage.removeItem("token");
+                }
+                if (res.user) {
+                    setUser(res.user);
                 }
                 navigate("/test/questions", { state: { id: id } });
             }

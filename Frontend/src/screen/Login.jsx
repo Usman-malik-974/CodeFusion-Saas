@@ -8,12 +8,20 @@ import { BiSolidShow, BiSolidHide } from "react-icons/bi";
 import { toast } from 'react-toastify';
 import ForgotPassword from '../components/ForgotPassword';
 import ThemeToggle from '../components/common/ThemeToggle';
+import { useAuth } from '../context/AuthContext';
 
 const Login = () => {
     const [loader, setLoader] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [showForgotPasswordForm, setShowForgotPasswordForm] = useState(false);
     const navigate = useNavigate();
+    const { user, loading, setUser } = useAuth();
+
+    useEffect(() => {
+        if (!loading && user) {
+            navigate(user.role === 'admin' ? '/admin' : '/dashboard', { replace: true });
+        }
+    }, [user, loading, navigate]);
 
     const validationSchema = Yup.object({
         email: Yup.string().email('Invalid email').required('Email is Required'),
@@ -33,6 +41,7 @@ const Login = () => {
                 if (res.user) {
                     const userDetails = res.user;
                     localStorage.removeItem("token");
+                    setUser(userDetails);
                     if (userDetails.role === 'admin') {
                         navigate("/admin");
                     } else {

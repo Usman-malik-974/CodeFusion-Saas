@@ -5,20 +5,20 @@ import { ArrowLeft, Layers } from "lucide-react";
 import { HashLoader } from "react-spinners";
 import { toast } from "react-toastify";
 import { getBatchQuestions } from "../shared/networking/api/batchApi/getBatchQuestions";
-import { logoutUser } from "../shared/networking/api/userApi/logoutUser";
 import ThemeToggle from "../components/common/ThemeToggle";
+import { useAuth } from "../context/AuthContext";
 
 const BatchDashboard = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const batchID = location.state?.batchID;
+    const { logout } = useAuth();
 
     const [questions, setQuestions] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
 
     const handleLogout = async () => {
-        await logoutUser();
-        localStorage.removeItem("token");
+        await logout();
         navigate("/login");
     };
 

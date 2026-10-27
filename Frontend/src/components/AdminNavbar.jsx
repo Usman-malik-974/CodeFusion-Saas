@@ -12,7 +12,7 @@ import {
   Code 
 } from "lucide-react";
 import ThemeToggle from "./common/ThemeToggle";
-import { logoutUser } from "../shared/networking/api/userApi/logoutUser";
+import { useAuth } from "../context/AuthContext";
 
 const navLinks = [
   { to: "", label: "Question Bank", icon: FileCode2, end: true },
@@ -24,10 +24,10 @@ const navLinks = [
 const AdminNavbar = () => {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { logout } = useAuth();
 
   const handleLogout = async () => {
-    await logoutUser();
-    localStorage.removeItem("token");
+    await logout();
     navigate("/login", { replace: true });
   };
 

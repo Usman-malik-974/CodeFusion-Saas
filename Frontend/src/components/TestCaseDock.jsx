@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { FiCheck, FiX } from "react-icons/fi";
+import { ClipLoader } from "react-spinners";
 
 const TestCaseDock = ({
     testCases,
     isDark,
     results,
+    runProgress,
     errorMessage,
     setErrorMessage,
     customInput,
@@ -96,13 +98,25 @@ const TestCaseDock = ({
                     </div>
                 </div>
 
-                {/* Expand/Collapse */}
-                <button
-                    onClick={() => setIsOpen(!isOpen)}
-                    className="text-xs border border-border-primary px-2.5 py-1 rounded-md bg-bg-secondary text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-                >
-                    {isOpen ? "▼ Collapse" : "▲ Expand"}
-                </button>
+                {/* Right: Live Progress + Expand/Collapse */}
+                <div className="flex items-center gap-3">
+                    {runProgress && (
+                        <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-brand-primary/10 text-brand-primary text-xs font-semibold">
+                            <ClipLoader size={12} color="var(--brand-primary)" speedMultiplier={0.9} />
+                            <span>
+                                {runProgress.status}{" "}
+                                {runProgress.total > 0 &&
+                                    `(${runProgress.completed}/${runProgress.total})`}
+                            </span>
+                        </div>
+                    )}
+                    <button
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="text-xs border border-border-primary px-2.5 py-1 rounded-md bg-bg-secondary text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+                    >
+                        {isOpen ? "▼ Collapse" : "▲ Expand"}
+                    </button>
+                </div>
             </div>
 
             {isOpen && (
@@ -114,9 +128,9 @@ const TestCaseDock = ({
                             style={{ height: "calc(100% - 40px)" }}
                         >
                             {errorMessage ? (
-                                <pre className="text-status-danger-text font-semibold">{errorMessage}</pre>
+                                <pre className="text-status-danger font-semibold">{errorMessage}</pre>
                             ) : customOutput ? (
-                                <pre className="text-status-success-text">{customOutput}</pre>
+                                <pre className="text-status-success">{customOutput}</pre>
                             ) : (
                                 <span className="text-text-muted italic">Console output will appear here...</span>
                             )}
@@ -139,10 +153,12 @@ const TestCaseDock = ({
                                     >
                                         <span>Case {idx + 1}</span>
                                         {results && results[idx]?.verdict && (
-                                            results[idx].verdict === "Passed" ? (
-                                                <FiCheck className="text-status-success-text font-bold text-sm" />
+                                            results[idx].verdict === "Running" ? (
+                                                <ClipLoader size={12} color="var(--brand-primary)" speedMultiplier={0.9} />
+                                            ) : results[idx].verdict === "Passed" ? (
+                                                <FiCheck strokeWidth={3} className="text-status-success text-sm" />
                                             ) : (
-                                                <FiX className="text-status-danger-text font-bold text-sm" />
+                                                <FiX strokeWidth={3} className="text-status-danger text-sm" />
                                             )
                                         )}
                                     </button>

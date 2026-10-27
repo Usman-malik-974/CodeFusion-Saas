@@ -26,9 +26,9 @@ const QuestionView = () => {
     // const { id } = useParams();
     const { isDark, toggleTheme } = useTheme();
     const location = useLocation();
-    const question = location.state?.questionData;
-    const contestId = location?.state.contestId;
-    const batchId = location?.state.batchId;
+    const question = location?.state?.questionData;
+    const contestId = location?.state?.contestId;
+    const batchId = location?.state?.batchId;
     // console.log(question);
 
     // const [testCaseOpen, setTestCaseOpen] = useState(true);
@@ -49,6 +49,7 @@ int main() {
     const [activeTab, setActiveTab] = useState("question");
     const [submissions, setSubmissions] = useState([]);
     const [showFullScreenPopup, setShowFullScreenPopup] = useState(false);
+    const [runProgress, setRunProgress] = useState(null);
     // const violations = useContestActivityTracker();
 
     const [viewingCode, setViewingCode] = useState(null);
@@ -57,6 +58,11 @@ int main() {
 
 
     useEffect(() => {
+        if (!question) {
+            toast.error("No question selected");
+            navigate("/dashboard", { replace: true });
+            return;
+        }
         const prevData = JSON.parse(localStorage.getItem(question.id));
         if (prevData && prevData.code && language === prevData.language) {
             if (contestId) {
@@ -67,7 +73,34 @@ int main() {
             }
             setCode(prevData.code);
         }
-    }, [language]);
+    }, [language, question, contestId, navigate]);
+
+    useEffect(() => {
+        const handleStatus = (data) => {
+            setRunProgress(data);
+        };
+
+        const handleProgress = ({ index, completed, total, result }) => {
+            setRunProgress({
+                status: "Running test cases...",
+                completed,
+                total,
+            });
+            setTestResults((prev) => {
+                const updated = Array.isArray(prev) ? [...prev] : [];
+                updated[index] = result;
+                return updated;
+            });
+        };
+
+        socket.on("testcase-status", handleStatus);
+        socket.on("testcase-progress", handleProgress);
+
+        return () => {
+            socket.off("testcase-status", handleStatus);
+            socket.off("testcase-progress", handleProgress);
+        };
+    }, []);
 
     useEffect(() => {
         if (!contestId) return;
@@ -215,19 +248,28 @@ int main() {
                 setCustomOutput(res.output); // ✅ triggers console tab
             }
         } else {
-            setTestCaseRunSuccess(false);
-            // Run with test cases
-            let res;
-            if (contestId) {
-                res = await runTestCases({ code, language, questionId: question.id, contestId });
-            }
-            else if (batchId) {
-                res = await runTestCases({ code, language, questionId: question.id, batchId });
+            setTestCaseRunSuccess(true);
+            setTestResults(
+                (question?.testCases || []).map(() => ({ verdict: "Running" }))
+            );
+            setRunProgress({
+                status: "Starting...",
+                completed: 0,
+                total: question?.testCases?.length || 0,
+            });
 
-            }
-            else {
-                res = await runTestCases({ code, language, questionId: question.id });
-            }
+            // Run with test cases
+            const payload = {
+                code,
+                language,
+                questionId: question.id,
+                socketId: socket.id,
+                ...(contestId && { contestId }),
+                ...(batchId && { batchId }),
+            };
+
+            const res = await runTestCases(payload);
+            setRunProgress(null);
 
             if (res.status && (res.status >= 401 && res.status <= 404)) {
                 toast.error("Unauthorized Access");
@@ -236,6 +278,7 @@ int main() {
             }
             // console.log(res,res.error);
             if (res.error) {
+                setTestResults(null);
                 setErrorMessage(res.error);
             } else {
                 setTestResults(res.results);
@@ -295,10 +338,15 @@ int main() {
     };
 
     const LoadSubmissionData = async () => {
+        if (!question?.id) return;
         //submission here
         const res = await getQuestionSubmissions(question.id);
         // console.log(res);
         setSubmissions(res.submissions);
+    }
+
+    if (!question) {
+        return null;
     }
 
     return (
@@ -406,40 +454,73 @@ int main() {
                         </div>
 
                         {/* Problem Sections */}
-                        <div className="space-y-4 pt-2">
-                            <div>
-                                <h4 className="font-bold text-xs uppercase tracking-wider text-text-muted mb-1.5">Problem Statement</h4>
-                                <pre className="whitespace-pre-wrap p-3.5 rounded-xl border border-border-primary bg-bg-input text-text-primary font-sans text-xs leading-relaxed">
+                        <div className="space-y-5 pt-3">
+                            <div className="space-y-2">
+                                <div className="flex items-center gap-2">
+                                    <span className="w-1 h-4 rounded-full bg-brand-primary" />
+                                    <h4 className="font-bold text-xs uppercase tracking-widest text-text-secondary">
+                                        Problem Statement
+                                    </h4>
+                                </div>
+                                <pre className="problem-prose whitespace-pre-wrap p-4 rounded-xl border border-border-primary bg-bg-input/90 text-text-primary shadow-2xs">
                                     {question?.statement}
                                 </pre>
                             </div>
 
-                            <div>
-                                <h4 className="font-bold text-xs uppercase tracking-wider text-text-muted mb-1.5">Input Format</h4>
-                                <pre className="whitespace-pre-wrap p-3.5 rounded-xl border border-border-primary bg-bg-input text-text-primary font-sans text-xs leading-relaxed">
-                                    {question?.inputFormat}
-                                </pre>
+                            <div className="grid grid-cols-1 gap-4">
+                                <div className="space-y-2">
+                                    <div className="flex items-center gap-2">
+                                        <span className="w-1 h-3.5 rounded-full bg-indigo-500" />
+                                        <h4 className="font-bold text-xs uppercase tracking-widest text-text-secondary">
+                                            Input Format
+                                        </h4>
+                                    </div>
+                                    <pre className="problem-spec-text whitespace-pre-wrap p-3.5 pl-4 rounded-xl border border-border-primary border-l-4 border-l-brand-primary/80 bg-bg-input/80 text-text-primary">
+                                        {question?.inputFormat}
+                                    </pre>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <div className="flex items-center gap-2">
+                                        <span className="w-1 h-3.5 rounded-full bg-emerald-500" />
+                                        <h4 className="font-bold text-xs uppercase tracking-widest text-text-secondary">
+                                            Output Format
+                                        </h4>
+                                    </div>
+                                    <pre className="problem-spec-text whitespace-pre-wrap p-3.5 pl-4 rounded-xl border border-border-primary border-l-4 border-l-emerald-500/80 bg-bg-input/80 text-text-primary">
+                                        {question?.outputFormat}
+                                    </pre>
+                                </div>
                             </div>
 
-                            <div>
-                                <h4 className="font-bold text-xs uppercase tracking-wider text-text-muted mb-1.5">Output Format</h4>
-                                <pre className="whitespace-pre-wrap p-3.5 rounded-xl border border-border-primary bg-bg-input text-text-primary font-sans text-xs leading-relaxed">
-                                    {question?.outputFormat}
-                                </pre>
-                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                                <div className="space-y-1.5">
+                                    <div className="flex items-center justify-between">
+                                        <h4 className="font-bold text-xs uppercase tracking-widest text-text-muted">
+                                            Sample Input
+                                        </h4>
+                                        <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-bg-tertiary text-text-muted border border-border-primary">
+                                            STDIN
+                                        </span>
+                                    </div>
+                                    <pre className="p-3.5 rounded-xl border border-border-primary bg-bg-input font-mono text-[13px] leading-relaxed text-text-primary overflow-x-auto">
+                                        {question?.sampleInput}
+                                    </pre>
+                                </div>
 
-                            <div>
-                                <h4 className="font-bold text-xs uppercase tracking-wider text-text-muted mb-1.5">Sample Input</h4>
-                                <pre className="p-3 rounded-xl border border-border-primary bg-bg-input font-mono text-xs text-text-primary">
-                                    {question?.sampleInput}
-                                </pre>
-                            </div>
-
-                            <div>
-                                <h4 className="font-bold text-xs uppercase tracking-wider text-text-muted mb-1.5">Sample Output</h4>
-                                <pre className="p-3 rounded-xl border border-border-primary bg-bg-input font-mono text-xs text-text-primary">
-                                    {question?.sampleOutput}
-                                </pre>
+                                <div className="space-y-1.5">
+                                    <div className="flex items-center justify-between">
+                                        <h4 className="font-bold text-xs uppercase tracking-widest text-text-muted">
+                                            Sample Output
+                                        </h4>
+                                        <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-bg-tertiary text-text-muted border border-border-primary">
+                                            STDOUT
+                                        </span>
+                                    </div>
+                                    <pre className="p-3.5 rounded-xl border border-border-primary bg-bg-input font-mono text-[13px] leading-relaxed text-text-primary overflow-x-auto">
+                                        {question?.sampleOutput}
+                                    </pre>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -591,6 +672,7 @@ int main() {
                             testCases={question.testCases}
                             isDark={isDark}
                             results={testResults}
+                            runProgress={runProgress}
                             errorMessage={errorMessage}
                             setErrorMessage={setErrorMessage}
                             customInput={customInput} // pass value

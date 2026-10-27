@@ -431,6 +431,12 @@ const joinContest = async (req, res) => {
       setAuthCookies(res, accessToken, refreshToken);
       return res.status(200).json({
         message: "Contest joined successfully",
+        user: {
+          id: user._id,
+          email: user.email,
+          name: user.fullname,
+          role: user.role,
+        },
       });
     }
     const tempParticipation = new ContestParticipation({
@@ -457,6 +463,12 @@ const joinContest = async (req, res) => {
     return res.status(200).json({
       message: "Contest joined successfully",
       newJoin: true,
+      user: {
+        id: user._id,
+        email: user.email,
+        name: user.fullname,
+        role: user.role,
+      },
     });
 
   } catch (error) {
