@@ -1,14 +1,15 @@
 require("dotenv").config();
+require("./workers/resultWorker");
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
 const path = require("path");
 const cors = require("cors");
-const dns=require('dns');
-dns.setServers(['8.8.8.8','8.8.4.4']);
+const dns = require('dns');
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 const { conn } = require("./config/db");
 const { createClient } = require("redis");
-const {createAdapter}=require("@socket.io/redis-adapter");
+const { createAdapter } = require("@socket.io/redis-adapter");
 const corsOptions = {
   origin: (origin, callback) => {
     const allowedOrigins = [
@@ -44,13 +45,13 @@ const batchRouter = require("./routes/batchRoutes");
 const contestRouter = require("./routes/contestRoutes")(io);
 const { handleFullScreenChange, handleTabSwitch } = require("./utils/handleViolation")
 
-const pubClient=createClient({url:process.env.REDIS_URL});
-const subClient=pubClient.duplicate();
-(async ()=>{
-  await Promise.all([pubClient.connect(),subClient.connect()])
+const pubClient = createClient({ url: process.env.REDIS_URL });
+const subClient = pubClient.duplicate();
+(async () => {
+  await Promise.all([pubClient.connect(), subClient.connect()])
 })();
 
-io.adapter(createAdapter(pubClient,subClient));
+io.adapter(createAdapter(pubClient, subClient));
 
 io.on("connection", (socket) => {
   console.log(`📡 Client connected: ${socket.id}`);
@@ -78,6 +79,28 @@ app.use("/api/users", userRouter);
 app.use("/api/questions", questionRouter);
 app.use("/api/batches", batchRouter);
 app.use("/api/contests", contestRouter);
+
+const { Submission } = require("./models/index")
+
+const { executionQueue } = require("./queues/executionQueue");
+
+app.post("/test-execution", async (req, res) => {
+  const submission = await Submission.create({
+    // your required fields
+    status: "queued",
+  });
+
+  const job = await executionQueue.add("execute-code", {
+    submissionId: submission._id.toString(),
+    number: 10,
+  });
+
+  return res.status(202).json({
+    message: "Submission queued for execution",
+    submissionId: submission._id,
+    jobId: job.id,
+  });
+});
 
 server.listen(process.env.PORT, () => {
   console.log(`Server running at http://localhost:${process.env.PORT}`);
