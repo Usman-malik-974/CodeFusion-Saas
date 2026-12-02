@@ -1,11 +1,7 @@
 const { Worker } = require("bullmq");
-const IORedis = require("ioredis");
+const { createIORedisConnection } = require("../config/redis");
 
-const connection = new IORedis({
-  host: process.env.REDIS_HOST || "localhost",
-  port: Number(process.env.REDIS_PORT || 6379),
-  maxRetriesPerRequest: null,
-});
+const connection = createIORedisConnection("resultWorker");
 
 const resultWorker = new Worker(
   "execution-result-queue",

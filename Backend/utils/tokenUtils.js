@@ -61,16 +61,26 @@ const verifyRefreshToken = (token) => {
   return decoded;
 };
 
-const getCookieOptions = (maxAge) => {
+const getBaseCookieOptions = () => {
   const isProd = process.env.NODE_ENV === "production";
+  const sameSite = process.env.COOKIE_SAME_SITE || (isProd ? "none" : "lax");
+  const secure =
+    process.env.COOKIE_SECURE !== undefined
+      ? process.env.COOKIE_SECURE === "true"
+      : isProd || sameSite === "none";
+
   return {
     httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? "strict" : "lax",
-    maxAge,
+    secure,
+    sameSite,
     path: "/",
   };
 };
+
+const getCookieOptions = (maxAge) => ({
+  ...getBaseCookieOptions(),
+  maxAge,
+});
 
 const setAuthCookies = (res, accessToken, refreshToken) => {
   res.cookie("token", accessToken, getCookieOptions(ACCESS_COOKIE_MAX_AGE));
@@ -82,13 +92,7 @@ const setAuthCookies = (res, accessToken, refreshToken) => {
 };
 
 const clearAuthCookies = (res) => {
-  const isProd = process.env.NODE_ENV === "production";
-  const clearOptions = {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? "strict" : "lax",
-    path: "/",
-  };
+  const clearOptions = getBaseCookieOptions();
   res.clearCookie("token", clearOptions);
   res.clearCookie("refreshToken", clearOptions);
 };

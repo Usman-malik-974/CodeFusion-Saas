@@ -34,7 +34,10 @@ const AdminContestCard = React.memo(({ contest, type, onEditClick, onDeleteClick
 
       {/* Copy Link Button */}
       {(type === "upcoming" || type === "live") && (
-        <CopyToClipboard text={`${import.meta.env.VITE_FRONTEND_URL}/test/${contest.link}`} onCopy={copyToClipboard}>
+        <CopyToClipboard
+          text={`${(import.meta.env.VITE_FRONTEND_URL || window.location.origin).replace(/\/+$/, "")}/test/${contest.link}`}
+          onCopy={copyToClipboard}
+        >
           <button 
             onClick={(e) => e.stopPropagation()}
             className="absolute top-4 right-4 p-1.5 rounded-lg text-text-muted hover:text-brand-primary hover:bg-bg-hover transition-colors cursor-pointer" 

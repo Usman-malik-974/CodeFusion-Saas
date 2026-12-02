@@ -1,62 +1,74 @@
+x-runner-defaults: &runner-defaults
+  working_dir: /app
+  volumes:
+    - ./Backend/temp:/app
+  network_mode: "none"
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  stdin_open: true
+  tty: true
+  restart: unless-stopped
+
 services:
   redis:
-    image: redis
+    image: redis:7-alpine
     container_name: redis
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    mem_limit: 160m
     restart: unless-stopped
 
   cpp-runner-1:
+    <<: *runner-defaults
     build:
-      context: ./backend/docker/cpp-runner
+      context: ./Backend/docker/cpp-runner
     container_name: cpp-runner-1
-    working_dir: /app
-    volumes:
-      - ./backend/temp:/app
-    stdin_open: true
-    tty: true
-    restart: unless-stopped
+    mem_limit: 256m
+    cpus: "0.75"
+    pids_limit: 64
 
   cpp-runner-2:
+    <<: *runner-defaults
+    profiles:
+      - scale
     build:
-      context: ./backend/docker/cpp-runner
+      context: ./Backend/docker/cpp-runner
     container_name: cpp-runner-2
-    working_dir: /app
-    volumes:
-      - ./backend/temp:/app
-    stdin_open: true
-    tty: true
-    restart: unless-stopped
+    mem_limit: 256m
+    cpus: "0.75"
+    pids_limit: 64
 
   python-runner:
+    <<: *runner-defaults
     image: python:3.10-alpine
     container_name: python-runner
-    working_dir: /app
-    volumes:
-      - ./backend/temp:/app
     command: tail -f /dev/null
-    stdin_open: true
-    tty: true
-    restart: unless-stopped
+    mem_limit: 192m
+    cpus: "0.5"
+    pids_limit: 64
 
   java-runner:
+    <<: *runner-defaults
     image: eclipse-temurin:17-alpine
     container_name: java-runner
-    working_dir: /app
-    volumes:
-      - ./backend/temp:/app
     command: tail -f /dev/null
-    stdin_open: true
-    tty: true
-    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.75"
+    pids_limit: 128
 
   node-runner:
+    <<: *runner-defaults
     image: node:18-alpine
     container_name: node-runner
-    working_dir: /app
-    volumes:
-      - ./backend/temp:/app
     command: tail -f /dev/null
-    stdin_open: true
-    tty: true
-    restart: unless-stopped
+    mem_limit: 192m
+    cpus: "0.5"
+    pids_limit: 64
+
+volumes:
+  redis_data:

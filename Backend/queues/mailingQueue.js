@@ -1,10 +1,10 @@
 const Queue = require("bull");
+const { getBullRedisConfig } = require("../config/redis");
 
-const mailingQueue = new Queue("mailingQueue", {
-  redis: {
-    host: "127.0.0.1",
-    port: 6379,
-  },
+const mailingQueue = new Queue("mailingQueue", getBullRedisConfig());
+
+mailingQueue.on("error", (err) => {
+  console.error("[Bull:mailingQueue] error:", err.message);
 });
 
 module.exports = mailingQueue;
