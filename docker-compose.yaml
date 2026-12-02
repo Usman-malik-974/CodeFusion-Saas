@@ -1,4 +1,5 @@
 x-runner-defaults: &runner-defaults
+  user: "1000:1000"
   working_dir: /app
   volumes:
     - ./Backend/temp:/app

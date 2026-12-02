@@ -245,6 +245,7 @@ exports.runCode = async (req, res) => {
 
   try {
     await fs.ensureDir(tempDir);
+    await fs.chmod(tempDir, 0o777);
     const codePath = path.join(tempDir, fileName);
     await fs.writeFile(codePath, code);
     await new Promise((r) => setTimeout(r, 100));
@@ -308,6 +309,7 @@ exports.runTestCases = async (req, res, io) => {
 
   try {
     await fs.ensureDir(tempDir);
+    await fs.chmod(tempDir, 0o777);
     const codePath = path.join(tempDir, fileName);
     await fs.writeFile(codePath, code);
     await new Promise((r) => setTimeout(r, 100));
